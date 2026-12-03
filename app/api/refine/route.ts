@@ -17,6 +17,9 @@ import {
 } from "@/lib/billing/credits";
 
 export const runtime = "nodejs";
+// Whole-resume rewrites can take over a minute; without this the
+// platform's default function timeout can cut them off.
+export const maxDuration = 300;
 
 const MAX_INSTRUCTION_LENGTH = 500;
 // Generous headroom over a typical job posting's length, bounded to keep
@@ -79,7 +82,11 @@ export async function POST(request: NextRequest) {
   try {
     const response = await anthropic.messages.parse({
       model: REFINE_MODEL,
-      max_tokens: 4096,
+      // Thinking tokens count toward this cap. 4096 was enough for one-
+      // section edits but truncated whole-resume rewrites (e.g. the ATS
+      // "Fix all writing issues" request), leaving no parseable output.
+      // This is a ceiling, not a charge — normal requests use far less.
+      max_tokens: 16000,
       thinking: { type: "adaptive" },
       system: REFINE_SYSTEM_PROMPT,
       messages: [
@@ -100,7 +107,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (response.stop_reason === "max_tokens") {
+      console.error("Refine hit max_tokens; usage:", response.usage);
+      return NextResponse.json(
+        {
+          error:
+            "That change was too large to finish in one go. Try fixing one issue at a time, or one section at a time.",
+        },
+        { status: 502 }
+      );
+    }
+
     if (!response.parsed_output) {
+      console.error("Refine returned no parsed output; stop_reason:", response.stop_reason);
       return NextResponse.json(
         { error: "The assistant's response was malformed. Try rephrasing your instruction." },
         { status: 502 }
