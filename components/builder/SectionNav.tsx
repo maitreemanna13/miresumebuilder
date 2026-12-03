@@ -2,7 +2,7 @@
 
 import { SECTION_IDS, type SectionId } from "@/lib/schema/resume";
 
-export type NavSectionId = "template" | "contact" | SectionId | "ai";
+export type NavSectionId = "template" | "contact" | SectionId | "ats" | "ai";
 
 export const SECTION_LABELS: Record<NavSectionId, string> = {
   template: "Template",
@@ -14,10 +14,11 @@ export const SECTION_LABELS: Record<NavSectionId, string> = {
   projects: "Projects",
   certifications: "Certifications",
   awards: "Awards",
+  ats: "ATS Check",
   ai: "AI Assistant",
 };
 
-const NAV_ITEMS: NavSectionId[] = ["template", "contact", ...SECTION_IDS, "ai"];
+const NAV_ITEMS: NavSectionId[] = ["template", "contact", ...SECTION_IDS, "ats", "ai"];
 
 export function SectionNav({
   active,
@@ -27,12 +28,13 @@ export function SectionNav({
   onSelect: (id: NavSectionId) => void;
 }) {
   return (
-    <nav className="flex flex-wrap gap-1 border-b border-zinc-200 px-4">
+    <nav aria-label="Resume sections" className="flex flex-wrap gap-1 border-b border-zinc-200 px-4">
       {NAV_ITEMS.map((id) => (
         <button
           key={id}
           type="button"
           onClick={() => onSelect(id)}
+          aria-current={active === id ? "page" : undefined}
           className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
             active === id
               ? "border-indigo-600 text-indigo-700"

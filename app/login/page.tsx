@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "@/components/site/SiteHeader";
 
 function GoogleIcon() {
   return (
@@ -49,15 +50,12 @@ function LoginPageInner() {
     <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-6">
       <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link href="/" className="mb-4 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-600 text-sm font-bold text-white">
-              R
-            </span>
-            <span className="text-lg font-semibold text-zinc-900">Resume Builder</span>
-          </Link>
+          <div className="mb-4">
+            <Logo />
+          </div>
           <h1 className="text-xl font-semibold text-zinc-900">Sign in to continue</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            An account keeps your session going and lets us keep the builder free to use.
+            Sign in to download your resume and get more free AI credits each day.
           </p>
         </div>
 
@@ -81,6 +79,17 @@ function LoginPageInner() {
             {loadingProvider === "github" ? "Redirecting…" : "Continue with GitHub"}
           </button>
         </div>
+        <p className="mt-6 text-center text-xs text-zinc-500">
+          By continuing you agree to our{" "}
+          <Link href="/terms" className="underline">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline">
+            Privacy Policy
+          </Link>
+          . Your resume stays in your browser.
+        </p>
       </div>
     </div>
   );

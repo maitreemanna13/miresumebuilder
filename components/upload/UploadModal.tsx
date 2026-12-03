@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import type { Resume } from "@/lib/schema/resume";
+import { track } from "@/lib/analytics";
 
 const ACCEPTED_TYPES =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -17,18 +19,27 @@ export function UploadModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
 
   async function uploadFile(file: File) {
     setLoading(true);
     setError(null);
+    setLimitReached(false);
+    track("upload_started", { type: file.name.toLowerCase().endsWith(".pdf") ? "pdf" : "docx" });
     try {
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/parse-resume", { method: "POST", body: formData });
       const data = await res.json();
+      if (res.status === 402) {
+        setLimitReached(true);
+        track("ai_limit_reached", { where: "upload" });
+      }
       if (!res.ok) throw new Error(data?.error ?? "Upload failed");
+      track("upload_succeeded");
       onExtracted(data.resume);
     } catch (err) {
+      track("upload_failed", { status: err instanceof Error ? err.message.slice(0, 30) : "unknown" });
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setLoading(false);
@@ -53,6 +64,7 @@ export function UploadModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="upload-modal-title"
       onClick={onClose}
     >
       <div
@@ -60,7 +72,7 @@ export function UploadModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900">Upload your resume</h2>
+          <h2 id="upload-modal-title" className="text-lg font-semibold text-zinc-900">Upload your resume</h2>
           <button
             type="button"
             onClick={onClose}
@@ -102,7 +114,20 @@ export function UploadModal({
           />
         </div>
 
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-red-600">
+            {error}{" "}
+            {limitReached ? (
+              <Link href="/pricing" className="font-medium underline">
+                See options
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+        <p className="mt-3 text-xs text-zinc-500">
+          Reading a resume uses 2 AI credits. Your file is processed to extract the text and is not
+          stored.
+        </p>
       </div>
     </div>
   );
