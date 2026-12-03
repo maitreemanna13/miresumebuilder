@@ -7,7 +7,8 @@ import { UseExampleButton } from "@/components/examples/UseExampleButton";
 import { RESUME_EXAMPLES, getResumeExample } from "@/lib/content/resumeExamples";
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { isAtsSafe } from "@/templates/catalog";
-import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export const dynamicParams = false;
 
@@ -19,12 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const example = getResumeExample(slug);
   if (!example) return {};
-  return {
-    title: `${example.title} (ATS-Friendly, Free Template)`,
+  return pageMetadata({
+    title: `${example.title} (ATS-Friendly)`,
     description: example.metaDescription,
-    alternates: { canonical: `/resume-examples/${example.slug}` },
-    openGraph: { title: example.title, description: example.metaDescription, type: "article" },
-  };
+    path: `/resume-examples/${example.slug}`,
+    type: "article",
+  });
 }
 
 export default async function ResumeExamplePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,36 +34,23 @@ export default async function ResumeExamplePage({ params }: { params: Promise<{ 
   if (!example) notFound();
 
   const related = RESUME_EXAMPLES.filter((e) => e.slug !== example.slug).slice(0, 4);
-  const breadcrumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Resume examples", item: `${SITE_URL}/resume-examples` },
-      { "@type": "ListItem", position: 2, name: example.title, item: `${SITE_URL}/resume-examples/${example.slug}` },
-    ],
-  };
 
   return (
     <div className="flex min-h-full flex-col bg-white">
-      <script
-        type="application/ld+json"
-        // Static content from our own source file — not user input.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
-      />
       <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-        <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
-          <Link href="/resume-examples" className="hover:text-indigo-700">
-            Resume examples
-          </Link>{" "}
-          / <span className="text-zinc-700">{example.shortTitle}</span>
-        </nav>
+        <Breadcrumbs
+          crumbs={[
+            { name: "Resume examples", path: "/resume-examples" },
+            { name: example.shortTitle, path: `/resume-examples/${example.slug}` },
+          ]}
+        />
 
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">{example.title}</h1>
         <p className="mt-4 max-w-3xl text-lg leading-8 text-zinc-600">{example.intro}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <UseExampleButton slug={example.slug} templateId={example.templates[0]} />
-          <Link href="/resume-checker" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+          <Link href="/ats-resume-checker" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
             Already have a resume? Check it for free →
           </Link>
         </div>
@@ -144,7 +132,7 @@ export default async function ResumeExamplePage({ params }: { params: Promise<{ 
                   </li>
                 ))}
               </ul>
-              <Link href="/choose-template" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+              <Link href="/resume-templates" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-700">
                 Browse all templates →
               </Link>
             </section>

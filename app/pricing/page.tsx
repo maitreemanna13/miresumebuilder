@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -6,12 +7,12 @@ import { PricingGrid } from "@/components/billing/PricingGrid";
 import { PricingViewTracker } from "@/components/billing/PricingViewTracker";
 import { paymentsEnabled } from "@/lib/billing/razorpay";
 
-export const metadata: Metadata = {
-  title: "Pricing — Free Resume Builder, AI Credits from ₹10",
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing — AI Credits from ₹10",
   description:
     "Build, check and download resumes free. Optional AI credits from ₹10 one-time, or 30-day passes at ₹29 and ₹49. No subscriptions, nothing auto-renews.",
-  alternates: { canonical: "/pricing" },
-};
+  path: "/pricing",
+});
 
 // Reads the PAYMENTS_ENABLED flag at request time, so flipping it doesn't
 // need a rebuild.

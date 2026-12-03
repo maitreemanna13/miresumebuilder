@@ -3,7 +3,7 @@
 import "@/lib/browserPolyfills";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, X } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
 import { TEMPLATES, getTemplate } from "@/templates/registry";
@@ -24,8 +24,6 @@ import {
   filterTemplates,
 } from "@/components/templates/TemplateFilters";
 import { track } from "@/lib/analytics";
-import { SiteHeader } from "@/components/site/SiteHeader";
-import { SiteFooter } from "@/components/site/SiteFooter";
 import type { Resume } from "@/lib/schema/resume";
 import { SAMPLE_RESUME } from "@/lib/sampleResume";
 
@@ -46,10 +44,6 @@ const TemplateThumbnail = dynamic(
 
 // Rendered only after the store hydrates on the client, so reading the
 // URL in initial state never runs during SSR.
-function readParam(name: string): string | null {
-  if (typeof window === "undefined") return null;
-  return new URLSearchParams(window.location.search).get(name);
-}
 
 function PreviewDialog({
   templateId,
@@ -144,7 +138,23 @@ function PreviewDialog({
   );
 }
 
-export default function ChooseTemplatePage() {
+/**
+ * The interactive gallery; the heading and copy are server-rendered in
+ * page.tsx. ?collection= and ?preview= set its starting state, and a new
+ * query string (e.g. a collection link on the same page) starts it afresh.
+ */
+export function TemplateGallery() {
+  const params = useSearchParams();
+  return (
+    <GalleryInner
+      key={params.toString()}
+      initialCollection={params.get("collection")}
+      initialPreview={params.get("preview")}
+    />
+  );
+}
+
+function GalleryInner({ initialCollection, initialPreview }: { initialCollection: string | null; initialPreview: string | null }) {
   const router = useRouter();
   const ownResume = useResumeStore((s) => s.resume);
   // Show the user's own details when they have some; otherwise a sample,
@@ -156,14 +166,10 @@ export default function ChooseTemplatePage() {
   const selectedAccentColor = useResumeStore((s) => s.selectedAccentColor);
   const setSelectedAccentColor = useResumeStore((s) => s.setSelectedAccentColor);
   const [filters, setFilters] = useState(DEFAULT_TEMPLATE_FILTERS);
-  const [collection, setCollection] = useState<CollectionId | null>(() => {
-    const c = readParam("collection");
-    return isCollectionId(c) ? c : null;
-  });
-  const [previewId, setPreviewId] = useState<string | null>(() => {
-    const p = readParam("preview");
-    return p && TEMPLATES.some((t) => t.id === p) ? p : null;
-  });
+  const [collection, setCollection] = useState<CollectionId | null>(isCollectionId(initialCollection) ? initialCollection : null);
+  const [previewId, setPreviewId] = useState<string | null>(
+    initialPreview && TEMPLATES.some((t) => t.id === initialPreview) ? initialPreview : null
+  );
 
   const activeCollection = TEMPLATE_COLLECTIONS.find((c) => c.id === collection);
   const visibleTemplates = filterTemplates(TEMPLATES, filters).filter(
@@ -171,7 +177,7 @@ export default function ChooseTemplatePage() {
   );
 
   if (!hasHydrated) {
-    return <div className="p-8 text-sm text-zinc-500">Loading…</div>;
+    return <p className="mt-8 text-sm text-muted">Loading templates…</p>;
   }
 
   function chooseTemplate(id: string, from: string) {
@@ -181,16 +187,7 @@ export default function ChooseTemplatePage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-page">
-      <SiteHeader />
-      <main id="main" className="mx-auto flex w-full max-w-7xl flex-col px-4 py-14 sm:px-6 lg:px-8">
-        <h1 className="text-[2rem] font-semibold tracking-tight text-ink sm:text-[2.5rem]">
-          Find a style that&apos;s uniquely yours.
-        </h1>
-        <p className="mt-3 max-w-2xl text-base text-muted sm:text-lg">
-          From your first job to your next leadership role. Previews use your own details, and you
-          can change templates any time.
-        </p>
+    <>
 
         <ul className="mt-8 flex flex-wrap gap-2" aria-label="Collections">
           {[{ id: null, label: "All", description: "Every template" }, ...TEMPLATE_COLLECTIONS].map((c) => {
@@ -308,8 +305,6 @@ export default function ChooseTemplatePage() {
             })}
           </div>
         )}
-      </main>
-      <SiteFooter />
 
       {previewId ? (
         <PreviewDialog
@@ -320,6 +315,6 @@ export default function ChooseTemplatePage() {
           onUse={() => chooseTemplate(previewId, "preview_dialog")}
         />
       ) : null}
-    </div>
+    </>
   );
 }

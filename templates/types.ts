@@ -10,6 +10,6 @@ export interface ResumeTemplate {
   Document: FC<{ resume: Resume; accentColor?: string }>;
   /** Whether this template's palette responds to the accent color picker. */
   supportsAccentColor: boolean;
-  /** Layout traits used to filter the template gallery — see choose-template page. */
+  /** Layout traits used to filter the template gallery — see the resume-templates page. */
   tags?: TemplateTag[];
 }

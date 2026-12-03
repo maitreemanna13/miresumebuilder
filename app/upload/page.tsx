@@ -27,7 +27,7 @@ export default function UploadStartPage() {
 
   function handleExtracted(resume: Resume) {
     replaceResume(resume);
-    router.push("/choose-template");
+    router.push("/resume-templates");
   }
 
   return (

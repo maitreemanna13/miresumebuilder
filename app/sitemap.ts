@@ -12,8 +12,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     page("", 1),
-    page("/resume-checker", 0.9),
-    page("/choose-template", 0.8),
+    page("/resume-builder", 0.9),
+    page("/ats-resume-checker", 0.9),
+    page("/resume-keyword-checker", 0.8),
+    page("/resume-templates", 0.8),
+    page("/resume-for-freshers", 0.8),
+    page("/professional-resume-builder", 0.7),
+    page("/executive-resume-builder", 0.7),
     page("/upload", 0.8),
     page("/pricing", 0.7),
     page("/resume-examples", 0.8, "weekly"),

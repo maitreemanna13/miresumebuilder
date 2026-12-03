@@ -1,6 +1,31 @@
 # Changelog
 
-## Unreleased — `feature/rose-editorial-redesign`
+## Unreleased — `feature/seo-content`
+
+### Phase 4 (part 1): technical SEO and landing pages
+- **Fix: wrong canonical URLs.** The root layout's `canonical: "/"` was inherited by every page
+  that didn't set its own, so `/choose-template`, `/upload`, `/build` and `/login` all told
+  search engines they were copies of the homepage. Every public page now has its own.
+- **Renamed URLs** with permanent (308) redirects, query strings kept:
+  `/resume-checker` → `/ats-resume-checker`, `/choose-template` → `/resume-templates`.
+- **New landing pages**: `/resume-builder`, `/resume-keyword-checker` (the job-match tool
+  plus guidance), `/resume-for-freshers`, `/professional-resume-builder`,
+  `/executive-resume-builder`. Copy lives in `lib/content/landingPages.ts` and must stay true
+  to the product. `/cover-letter-builder` waits for the cover letter feature (phase 5).
+- **Metadata** built by `lib/seo.ts`: title, description, canonical, Open Graph and Twitter
+  card (with image) for every page; titles kept to about 60 characters.
+- **Not indexed**: the editor, sign-in and admin pages carry `noindex`; robots.txt now only
+  blocks `/api/`, so crawlers can see that tag.
+- **Structured data**: Organization, WebSite and WebApplication on the homepage;
+  BreadcrumbList and FAQPage on content pages. No ratings or reviews are claimed.
+- **Breadcrumbs** on landing pages, the ATS checker, the template gallery and examples.
+- **Template gallery** heading, intro and a "How to choose a resume template" guide are now
+  server-rendered (they were only rendered in the browser before).
+- **Share image** redesigned in the Rose Editorial style.
+- **Search Console**: set `GOOGLE_SITE_VERIFICATION` to add the verification tag.
+- Footer: new "Resume help" column; sitemap lists the new pages.
+
+## Phases 2–3 — `feature/rose-editorial-redesign` (merged)
 
 ### Phase 3 (part 2): sections, page size, AI bullet fix
 - **Fix: role bullet points.** Bullets written directly under a job (not under one of its

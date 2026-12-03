@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Resume Examples by Job & Industry",
   description:
     "Free, ATS-friendly resume examples for software engineers, data analysts, freshers, nurses, teachers, sales, marketing, accountants and more — with tips and keywords.",
-  alternates: { canonical: "/resume-examples" },
-};
+  path: "/resume-examples",
+});
 
 export default function ResumeExamplesIndex() {
   return (

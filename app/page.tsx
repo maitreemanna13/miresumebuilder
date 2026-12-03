@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,7 +27,8 @@ import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
 import { FAQ } from "@/lib/content/faq";
 import { PRODUCTS, formatRupees } from "@/lib/billing/plans";
 import { paymentsEnabled } from "@/lib/billing/razorpay";
-import { BRAND_LINE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { BRAND_LINE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 // Counts come from the code, never hardcoded, so the copy can't go stale.
 const TEMPLATE_COUNT = Object.keys(TEMPLATE_NAMES).length;
@@ -67,7 +69,7 @@ const JOURNEYS = [
     title: "Check compatibility",
     body: "See how readable your resume is for applicant tracking systems, with a reason and a fix for every issue.",
     cta: "Check my resume",
-    href: "/resume-checker",
+    href: "/ats-resume-checker",
   },
   {
     id: "tailor",
@@ -75,7 +77,7 @@ const JOURNEYS = [
     title: "Tailor to a job",
     body: "Paste a job description to find missing keywords, then rephrase your real experience to match.",
     cta: "Match to a job",
-    href: "/resume-checker?tab=job",
+    href: "/ats-resume-checker?tab=job",
   },
 ];
 
@@ -117,16 +119,40 @@ const PRIVACY_POINTS = [
   },
 ];
 
+// Title, description and social cards come from the root layout.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// No ratings or review counts: we don't have verified ones to show.
 const STRUCTURED_DATA = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: SITE_NAME,
-  description:
-    "Resume builder with professional templates, live preview, an explainable ATS check, job keyword matching and AI writing help.",
-  url: SITE_URL,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Any",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "WebApplication",
+      name: SITE_NAME,
+      description:
+        "Resume builder with professional templates, live preview, an explainable ATS check, job keyword matching and AI writing help.",
+      url: `${SITE_URL}/resume-builder`,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+    },
+  ],
 };
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -319,7 +345,7 @@ const DEMOS = [
     eyebrow: "Resume analysis",
     title: "A score that explains itself.",
     body: "Every check shows why it matters and how to fix it: layout, dates, contact details, weak openers, missing numbers. It runs in your browser, so it's instant and unlimited.",
-    href: "/resume-checker",
+    href: "/ats-resume-checker",
     cta: "Run a free check",
     Demo: AtsDemo,
   },
@@ -329,7 +355,7 @@ const DEMOS = [
     eyebrow: "Job description matching",
     title: "See what the job asks for.",
     body: "Paste a job post to find keywords you already cover and the ones you don't. We never suggest adding skills you don't have.",
-    href: "/resume-checker?tab=job",
+    href: "/ats-resume-checker?tab=job",
     cta: "Match to a job",
     Demo: MatchDemo,
   },
@@ -338,11 +364,7 @@ const DEMOS = [
 export default function LandingPage() {
   return (
     <div className="flex flex-1 flex-col bg-page">
-      <script
-        type="application/ld+json"
-        // Static, hardcoded JSON — not user input.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
-      />
+      <JsonLd data={STRUCTURED_DATA} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
@@ -434,7 +456,7 @@ export default function LandingPage() {
                 lead="From your first job to your next leadership role."
               />
               <TrackedLink
-                href="/choose-template"
+                href="/resume-templates"
                 event={{ name: "cta_click", props: { cta: "browse_templates" } }}
                 className="inline-flex shrink-0 items-center gap-1.5 font-display text-sm font-semibold text-accent-ink hover:underline hover:underline-offset-4"
               >
@@ -445,7 +467,7 @@ export default function LandingPage() {
               {TEMPLATE_COLLECTIONS.map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={`/choose-template?collection=${c.id}`}
+                    href={`/resume-templates?collection=${c.id}`}
                     title={c.description}
                     className="inline-block rounded-md border border-line bg-surface px-3.5 py-2 font-display text-sm font-medium text-ink transition-colors hover:border-rose hover:bg-hover"
                   >
@@ -460,7 +482,7 @@ export default function LandingPage() {
                 return (
                   <Link
                     key={id}
-                    href={`/choose-template?preview=${id}`}
+                    href={`/resume-templates?preview=${id}`}
                     className="group overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-lg"
                   >
                     <div className="border-b border-line bg-zinc-100 p-4">

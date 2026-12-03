@@ -13,8 +13,8 @@ import { track } from "@/lib/analytics";
 // cover-letter builder ships.
 const NAV = [
   { href: "/build", label: "Resume Builder" },
-  { href: "/choose-template", label: "Templates" },
-  { href: "/resume-checker", label: "ATS Checker" },
+  { href: "/resume-templates", label: "Templates" },
+  { href: "/ats-resume-checker", label: "ATS Checker" },
   { href: "/resume-examples", label: "Resume Examples" },
   { href: "/pricing", label: "Pricing" },
 ];
