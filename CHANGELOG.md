@@ -2,6 +2,22 @@
 
 ## Unreleased — `feature/seo-content`
 
+### Phase 4 (part 3): career guides
+- **10 career guides** at `/career-guides`: ATS-friendly resumes, tailoring to a job
+  description, mistakes to avoid, one page vs two, professional summaries, quantifying
+  achievements, explaining a career gap, experienced professionals, fresher preparation and
+  senior managers.
+- **Each guide page** has key takeaways, sections with examples and tips, a table of contents
+  (sticky on desktop), related resume examples, a call to action, related guides, a reading
+  time and an updated date, plus Article and BreadcrumbList structured data.
+- **Index page** with ItemList structured data.
+- **Linked in** from the footer ("Career guides"), from every example page's "More help" (the
+  guides that match its category) and from the landing pages' related links. Guides are in the
+  sitemap, using each guide's updated date.
+- Content lives in `lib/content/guides/`. A check confirms unique titles and descriptions under
+  the length limits, no sentences shared with other pages, valid links, and that every guide is
+  linked from at least one other guide. Figures in the examples are labelled as illustrative.
+
 ### Phase 4 (part 2): resume examples
 - **28 resume examples** (10 existing, 18 new): Python, Java and full stack developers, DevOps
   engineer, AWS solutions architect, engineering manager, data engineer, senior data engineer,

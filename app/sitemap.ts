@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
+import { GUIDES } from "@/lib/content/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -23,6 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/pricing", 0.7),
     page("/resume-examples", 0.8, "weekly"),
     ...RESUME_EXAMPLES.map((e) => page(`/resume-examples/${e.slug}`, 0.7)),
+    page("/career-guides", 0.7, "weekly"),
+    ...GUIDES.map((g) => ({ ...page(`/career-guides/${g.slug}`, 0.6), lastModified: new Date(`${g.updated}T00:00:00Z`) })),
     page("/faq", 0.4, "yearly"),
     page("/about", 0.3, "yearly"),
     page("/contact", 0.3, "yearly"),

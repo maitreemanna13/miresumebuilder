@@ -133,6 +133,7 @@ export const RESUME_BUILDER: LandingPageContent = {
     { href: "/ats-resume-checker", label: "Free ATS resume checker" },
     { href: "/resume-keyword-checker", label: "Resume keyword checker" },
     { href: "/resume-examples", label: "Resume examples by job" },
+    { href: "/career-guides/ats-friendly-resume", label: "How to write an ATS-friendly resume" },
   ],
 };
 
@@ -202,8 +203,8 @@ export const RESUME_KEYWORD_CHECKER: LandingPageContent = {
     },
   ],
   related: [
+    { href: "/career-guides/tailor-resume-to-job-description", label: "How to tailor your resume to a job" },
     { href: "/ats-resume-checker", label: "ATS resume checker" },
-    { href: "/resume-builder", label: "Online resume builder" },
     { href: "/resume-examples", label: "Resume examples by job" },
   ],
 };
@@ -275,6 +276,7 @@ export const RESUME_FOR_FRESHERS: LandingPageContent = {
     },
   ],
   related: [
+    { href: "/career-guides/fresher-resume-preparation", label: "Resume preparation for freshers" },
     { href: "/resume-examples/fresher", label: "Fresher resume example" },
     { href: "/resume-templates?collection=fresher", label: "Fresher resume templates" },
     { href: "/ats-resume-checker", label: "Check your resume for free" },
@@ -342,9 +344,9 @@ export const PROFESSIONAL_RESUME_BUILDER: LandingPageContent = {
     },
   ],
   related: [
+    { href: "/career-guides/resume-for-experienced-professionals", label: "Resume writing for experienced professionals" },
     { href: "/executive-resume-builder", label: "Executive resume builder" },
     { href: "/resume-keyword-checker", label: "Resume keyword checker" },
-    { href: "/resume-examples", label: "Resume examples by job" },
   ],
 };
 
@@ -409,6 +411,7 @@ export const EXECUTIVE_RESUME_BUILDER: LandingPageContent = {
     },
   ],
   related: [
+    { href: "/career-guides/senior-manager-resume", label: "Resume preparation for senior managers" },
     { href: "/professional-resume-builder", label: "Professional resume builder" },
     { href: "/resume-templates?collection=executive", label: "Executive resume templates" },
     { href: "/ats-resume-checker", label: "Check your resume for free" },

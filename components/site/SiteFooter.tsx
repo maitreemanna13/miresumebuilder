@@ -21,6 +21,7 @@ const COLUMNS = [
       { href: "/resume-for-freshers", label: "Resume for freshers" },
       { href: "/professional-resume-builder", label: "Professional resumes" },
       { href: "/executive-resume-builder", label: "Executive resumes" },
+      { href: "/career-guides", label: "Career guides" },
     ],
   },
   {

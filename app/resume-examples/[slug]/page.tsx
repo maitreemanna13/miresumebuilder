@@ -18,6 +18,7 @@ import type { ExampleRole } from "@/lib/content/examples/types";
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { LAYOUT_LABELS, getTemplateMeta, isAtsSafe } from "@/templates/catalog";
 import { pageMetadata } from "@/lib/seo";
+import { GUIDES_FOR_CATEGORY, getGuide } from "@/lib/content/guides";
 import { BRAND_LINE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -194,6 +195,7 @@ export default async function ResumeExamplePage({ params }: { params: Promise<{ 
   const related = example.related.map(getResumeExample).filter((e) => e !== undefined);
   const category = EXAMPLE_CATEGORIES.find((c) => c.id === example.category);
   const topic = topicOf(example);
+  const guides = (GUIDES_FOR_CATEGORY[example.category] ?? []).map(getGuide).filter((g) => g !== undefined);
 
   return (
     <div className="flex min-h-full flex-col bg-page">
@@ -373,7 +375,11 @@ export default async function ResumeExamplePage({ params }: { params: Promise<{ 
             </ul>
             <h2 className="mt-10 font-display text-sm font-semibold uppercase tracking-[0.14em] text-muted">More help</h2>
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-              {[...MORE_HELP[example.category], { href: "/resume-examples", label: "All resume examples" }].map((l) => (
+              {[
+                ...guides.map((g) => ({ href: `/career-guides/${g.slug}`, label: g.title })),
+                ...MORE_HELP[example.category],
+                { href: "/resume-examples", label: "All resume examples" },
+              ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="font-display text-sm font-semibold text-accent-ink hover:underline">
                     {l.label} →
