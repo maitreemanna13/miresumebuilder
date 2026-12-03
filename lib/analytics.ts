@@ -19,6 +19,7 @@ export type FunnelEvent =
   | "template_selected"
   // Checking & tailoring
   | "ats_check_viewed"
+  | "ats_fix_clicked"
   | "jd_match_run"
   | "tailor_handoff"
   // AI
