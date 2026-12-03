@@ -117,3 +117,70 @@ export function suggestAtsSafeTemplate(currentId: string): string {
   const safe = Object.keys(TEMPLATE_CATALOG).filter(isAtsSafe);
   return safe.find((id) => TEMPLATE_CATALOG[id].style === style) ?? "classic";
 }
+
+// Browsable collections for the gallery and homepage. Most are derived from
+// the metadata above, so new templates join the right collections
+// automatically; "minimalist" and "career-transition" are curated by eye.
+export type CollectionId =
+  | "classic"
+  | "modern"
+  | "executive"
+  | "minimalist"
+  | "ats-friendly"
+  | "fresher"
+  | "creative"
+  | "technology"
+  | "career-transition";
+
+const MINIMALIST = new Set([
+  "minimal",
+  "classic",
+  "centered-serif",
+  "underline-accent",
+  "contact-bar",
+  "dashed-divider",
+  "split-header",
+  "compact-technical",
+]);
+
+// Layouts that put skills where a recruiter sees them first (sidebar or
+// skill block near the top) — useful when job titles don't tell the story.
+const CAREER_TRANSITION = new Set([
+  "skill-tags",
+  "chip-sidebar",
+  "two-column-balanced",
+  "underline-sidebar",
+  "teal-split-column",
+  "navy-banner-sidebar",
+]);
+
+export const TEMPLATE_COLLECTIONS: {
+  id: CollectionId;
+  label: string;
+  description: string;
+  includes: (id: string) => boolean;
+}[] = [
+  { id: "classic", label: "Classic", description: "Traditional layouts that suit any industry.", includes: (id) => getTemplateMeta(id).style === "traditional" },
+  { id: "modern", label: "Modern", description: "Clean, contemporary designs.", includes: (id) => getTemplateMeta(id).style === "modern" },
+  {
+    id: "executive",
+    label: "Executive",
+    description: "Understated layouts for senior roles.",
+    includes: (id) => getTemplateMeta(id).levels.includes("senior") && getTemplateMeta(id).style !== "creative",
+  },
+  { id: "minimalist", label: "Minimalist", description: "Quiet typography with nothing extra.", includes: (id) => MINIMALIST.has(id) },
+  { id: "ats-friendly", label: "ATS-friendly", description: "Single column, no photo — easiest for job portals to read.", includes: isAtsSafe },
+  { id: "fresher", label: "Fresher", description: "Good for students and first jobs.", includes: (id) => getTemplateMeta(id).levels.includes("fresher") },
+  { id: "creative", label: "Creative", description: "Expressive designs for design and marketing roles.", includes: (id) => getTemplateMeta(id).style === "creative" },
+  { id: "technology", label: "Technology", description: "Suited to engineering, data and IT roles.", includes: (id) => getTemplateMeta(id).professions.includes("technology") },
+  {
+    id: "career-transition",
+    label: "Career transition",
+    description: "Put transferable skills up front.",
+    includes: (id) => CAREER_TRANSITION.has(id),
+  },
+];
+
+export function isCollectionId(value: unknown): value is CollectionId {
+  return TEMPLATE_COLLECTIONS.some((c) => c.id === value);
+}

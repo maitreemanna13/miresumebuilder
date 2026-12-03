@@ -6,6 +6,7 @@ import { BuilderShell } from "@/components/builder/BuilderShell";
 import { ExportButtons } from "@/components/builder/ExportButtons";
 import { UploadDropzone } from "@/components/upload/UploadDropzone";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { SAMPLE_RESUME } from "@/lib/sampleResume";
 import type { Resume } from "@/lib/schema/resume";
 
@@ -29,9 +30,14 @@ export default function BuildPage() {
   }
 
   return (
-    <div className="flex h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-y-2 border-b border-zinc-200 bg-white px-3 py-3 sm:px-6">
-        <Logo />
+    <div className="flex h-screen flex-col bg-page">
+      <header className="flex flex-wrap items-center justify-between gap-y-2 border-b border-line bg-surface px-3 py-2.5 sm:px-6">
+        <div className="flex items-center gap-4">
+          <Logo />
+          <span className="hidden border-l border-line pl-4 font-display text-sm font-medium text-muted sm:inline">
+            Resume editor
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <UploadDropzone onExtracted={handleExtracted} />
           <button
@@ -42,6 +48,7 @@ export default function BuildPage() {
             Load sample data
           </button>
           <ExportButtons />
+          <ThemeToggle />
           <UserMenu />
         </div>
       </header>

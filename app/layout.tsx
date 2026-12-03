@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import GoatCounter from "@/components/GoatCounter";
 import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Self-hosted by next/font at build time: no request to Google from the
+// visitor's browser. Families are wired to tokens in globals.css.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Runs before first paint so the page never flashes the wrong theme.
+// "theme" in localStorage is "light" | "dark"; absent = follow the system.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
 const SITE_DESCRIPTION =
   "Build a free, ATS-friendly resume in minutes. 40+ professional templates, a free ATS checker with clear fixes, job keyword matching and AI help that never invents experience. No sign-up to start.";
@@ -67,9 +72,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // The theme script adds "dark" before React hydrates.
+      suppressHydrationWarning
+      className={`${inter.variable} ${jakarta.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <head>
+        {/* Static string, not user input. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <meta name="theme-color" content="#fff9fb" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#19151d" media="(prefers-color-scheme: dark)" />
+      </head>
+      <body className="flex min-h-full flex-col bg-page text-ink">
         <SessionProvider>{children}</SessionProvider>
         <GoatCounter />
       </body>

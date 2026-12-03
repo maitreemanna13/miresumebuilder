@@ -18,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/pricing", 0.7),
     page("/resume-examples", 0.8, "weekly"),
     ...RESUME_EXAMPLES.map((e) => page(`/resume-examples/${e.slug}`, 0.7)),
+    page("/faq", 0.4, "yearly"),
+    page("/about", 0.3, "yearly"),
     page("/contact", 0.3, "yearly"),
     page("/privacy", 0.2, "yearly"),
     page("/terms", 0.2, "yearly"),
