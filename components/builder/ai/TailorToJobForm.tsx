@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -27,6 +27,20 @@ export function TailorToJobForm({
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
   const [jobDescription, setJobDescription] = useState(pendingJobDescription);
+
+  // The assistant panel can already be on screen when the keyword matcher
+  // hands over a job description, so also pick it up when asked to open.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "ai") return;
+      const pending = pendingJobDescription();
+      if (!pending) return;
+      setJobDescription(pending);
+      setExpanded(true);
+    };
+    window.addEventListener("builder:open-section", onOpen);
+    return () => window.removeEventListener("builder:open-section", onOpen);
+  }, []);
 
   function handleSubmit() {
     const trimmed = jobDescription.trim();

@@ -2,6 +2,23 @@
 
 ## Unreleased — `feature/rose-editorial-redesign`
 
+### Phase 3 (part 1): editor workspace
+- **Three-panel layout** (`components/builder/BuilderShell.tsx`): collapsible section list on
+  the left, live preview in the centre, AI assistant on the right (≥1280px). Between 768 and
+  1279px the assistant opens as a slide-over; on phones, Edit / Preview / AI Assistant tabs.
+  One AI panel instance serves every layout, so a running request survives resizing.
+- **Toolbar** (`components/builder/EditorToolbar.tsx`): editable resume name, "Saved in this
+  browser" status, undo/redo (buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z outside text fields),
+  template, accent colour, preview mode, AI toggle, upload / sample data, export, theme.
+- **Undo for typing**: form edits are recorded in ~1.2s bursts (50 steps), on top of the
+  existing AI-edit and import snapshots.
+- **Preview**: page count and navigation, zoom (fit, 50–200%), full screen, and an
+  "Over 2 pages" indicator.
+- **AI assistant**: six quick actions (all carry the no-fabrication rule), Regenerate, and
+  guidance to add real results instead of letting the AI guess numbers. "Fix with AI" and
+  "Tailor" hand-offs now also work when the panel is already open.
+- Forms use container queries so fields stack in narrow panels and on phones.
+
 ### Phase 2: Rose Editorial visual system
 - **Design tokens** (`app/globals.css`): light and dark palettes, radius, shadow and
   motion tokens in one place. Legacy `zinc`/`indigo` utility classes are remapped onto

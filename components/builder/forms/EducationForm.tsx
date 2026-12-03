@@ -47,7 +47,7 @@ export function EducationForm() {
       onReorder={(items) => updateResume((draft) => ({ ...draft, education: items }))}
       renderItem={(entry) => (
         <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
             <Field label="Degree">
               <Input
                 value={entry.degree}

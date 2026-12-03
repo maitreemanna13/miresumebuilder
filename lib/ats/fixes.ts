@@ -22,7 +22,7 @@ export type AtsFix =
   | { kind: "auto"; label: string; autoFix: AutoFixId }
   | { kind: "ai"; label: string; instruction: string };
 
-const NO_INVENT = "Use only facts already in my resume; don't add numbers, skills or achievements.";
+export const NO_INVENT = "Use only facts already in my resume; don't add numbers, skills or achievements.";
 
 const AI_INSTRUCTIONS: Record<string, string> = {
   "action-verbs": `Rewrite bullets that start with weak phrases (Responsible for, Worked on, Helped, Assisted, Handled, Involved in) to start with strong action verbs. Keep each bullet's meaning. ${NO_INVENT}`,

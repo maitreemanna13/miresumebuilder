@@ -53,7 +53,7 @@ function ExperienceProjectsEditor({
           key={project.id}
           className="flex flex-col gap-3 rounded-md border border-zinc-200 bg-white p-3"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
             <Field label="Client name">
               <Input
                 value={project.client ?? ""}
@@ -153,7 +153,7 @@ export function ExperienceForm() {
       onReorder={(items) => updateResume((draft) => ({ ...draft, experience: items }))}
       renderItem={(entry) => (
         <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
             <Field label="Designation">
               <Input value={entry.role} onChange={(e) => updateEntry(entry.id, { role: e.target.value })} />
             </Field>

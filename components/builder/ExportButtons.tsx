@@ -76,18 +76,18 @@ export function ExportButtons() {
         onClick={() => handleExport("pdf")}
         disabled={loading !== null}
         title={isNearEmpty ? "Add your name in the Contact tab first" : undefined}
-        className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-700 disabled:opacity-50"
+        className="rounded-md bg-plum px-3 py-1.5 font-display text-sm font-semibold text-on-plum transition-colors hover:bg-plum-hover disabled:opacity-50"
       >
-        {loading === "pdf" ? "Exporting…" : "Download PDF"}
+        {loading === "pdf" ? "Exporting…" : <><span className="hidden sm:inline">Download </span>PDF</>}
       </button>
       <button
         type="button"
         onClick={() => handleExport("docx")}
         disabled={loading !== null}
         title={isNearEmpty ? "Add your name in the Contact tab first" : undefined}
-        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:border-zinc-400 disabled:opacity-50"
+        className="rounded-md border border-line px-3 py-1.5 font-display text-sm font-medium text-ink transition-colors hover:bg-hover disabled:opacity-50"
       >
-        {loading === "docx" ? "Exporting…" : "Download Word"}
+        {loading === "docx" ? "Exporting…" : <><span className="hidden sm:inline">Download </span>Word</>}
       </button>
       {error ? (
         <span className="text-xs text-red-600">{error}</span>

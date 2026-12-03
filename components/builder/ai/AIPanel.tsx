@@ -10,6 +10,7 @@ import { TailorToJobForm } from "./TailorToJobForm";
 import { Textarea } from "@/components/ui/Textarea";
 import { CreditsBadge } from "@/components/billing/CreditsBadge";
 import { track } from "@/lib/analytics";
+import { QUICK_ACTIONS } from "@/lib/ai/quickActions";
 
 export function AIPanel() {
   const resume = useResumeStore((s) => s.resume);
@@ -53,6 +54,11 @@ export function AIPanel() {
     }
   }
 
+  const submitTurnRef = useRef(submitTurn);
+  useEffect(() => {
+    submitTurnRef.current = submitTurn;
+  });
+
   // An "AI fix" clicked in the ATS report arrives here as a pending
   // instruction and runs once. It's removed from storage *before* sending,
   // so a remount (or React's dev double-effect) can't spend a second credit.
@@ -69,6 +75,21 @@ export function AIPanel() {
     // submitTurn is recreated each render; we only want this on hydration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasHydrated]);
+
+  // When the panel is already on screen (wide layouts), a later "Fix with
+  // AI" click can't rely on the mount effect above — pick it up from the
+  // open-section event instead. Removing the key first keeps it one-shot.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "ai") return;
+      const pending = sessionStorage.getItem(PENDING_AI_INSTRUCTION_KEY);
+      if (!pending) return;
+      sessionStorage.removeItem(PENDING_AI_INSTRUCTION_KEY);
+      void submitTurnRef.current(pending);
+    };
+    window.addEventListener("builder:open-section", onOpen);
+    return () => window.removeEventListener("builder:open-section", onOpen);
+  }, []);
 
   function handleSubmit() {
     const trimmed = instruction.trim();
@@ -92,10 +113,17 @@ export function AIPanel() {
     <div className="flex h-full flex-col gap-3">
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto">
         {turns.length === 0 ? (
-          <p className="text-sm text-zinc-400">
-            Ask for changes, e.g. &quot;Make my summary punchier&quot; or &quot;Tailor this for a
-            backend role&quot;.
-          </p>
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted">
+              Pick a quick action or describe a change. You&apos;ll see the original and the
+              suggestion side by side, and nothing changes until you accept it.
+            </p>
+            <p className="rounded-lg bg-surface-2 p-3 text-xs leading-5 text-muted">
+              The assistant only rewords what&apos;s already in your resume. Have real results —
+              time saved, revenue, team size? Add them to your bullets first; it will never make
+              up numbers.
+            </p>
+          </div>
         ) : null}
         {turns.map((turn, i) => (
           <AITurn
@@ -105,7 +133,25 @@ export function AIPanel() {
             canResolve={i === turns.length - 1}
             onAccept={() => handleAccept(turn.id)}
             onReject={() => markRejected(turn.id)}
+            onRegenerate={submitting ? undefined : () => submitTurn(turn.instruction)}
           />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-1.5" aria-label="Quick actions">
+        {QUICK_ACTIONS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            disabled={submitting}
+            onClick={() => {
+              track("ai_quick_action", { action: a.id });
+              submitTurn(a.instruction);
+            }}
+            title={`${a.label} (1 credit)`}
+            className="rounded-md border border-line bg-surface px-2.5 py-1 font-display text-xs font-medium text-ink transition-colors hover:border-rose hover:bg-hover disabled:opacity-50"
+          >
+            {a.label}
+          </button>
         ))}
       </div>
       <CreditsBadge refreshKey={creditsVersion} />

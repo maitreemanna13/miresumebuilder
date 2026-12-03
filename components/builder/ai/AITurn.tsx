@@ -17,12 +17,15 @@ export function AITurn({
   canResolve,
   onAccept,
   onReject,
+  onRegenerate,
 }: {
   turn: AITurnType;
   resumeBeforeTurn: Resume;
   canResolve: boolean;
   onAccept: () => void;
   onReject: () => void;
+  /** Ask again with the same instruction (costs a credit). Omitted while a request is running. */
+  onRegenerate?: () => void;
 }) {
   const changedFields = turn.updates
     ? FIELD_ORDER.filter((f) => {
@@ -80,6 +83,17 @@ export function AITurn({
 
       {turn.status === "accepted" ? <p className="text-xs text-emerald-600">Accepted</p> : null}
       {turn.status === "rejected" ? <p className="text-xs text-zinc-400">Rejected</p> : null}
+
+      {canResolve && onRegenerate && (turn.status === "explained" || turn.status === "rejected" || turn.status === "error") ? (
+        <button
+          type="button"
+          onClick={onRegenerate}
+          className="self-start text-xs font-medium text-indigo-700 hover:underline"
+          title="Ask again with the same instruction (1 credit)"
+        >
+          Regenerate
+        </button>
+      ) : null}
     </div>
   );
 }
