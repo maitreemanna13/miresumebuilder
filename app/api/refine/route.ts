@@ -97,6 +97,9 @@ export async function POST(request: NextRequest) {
       ],
       output_config: {
         format: zodOutputFormat(RefineResponseSchema),
+        // High effort for strict instruction following — above all the
+        // "never invent facts" rule. (Haiku 5.5 defaults to medium.)
+        effort: "high",
       },
     });
 

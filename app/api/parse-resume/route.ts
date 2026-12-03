@@ -102,6 +102,10 @@ export async function POST(request: NextRequest) {
       messages: [{ role: "user", content: rawText.slice(0, MAX_TEXT_SENT_TO_MODEL) }],
       output_config: {
         format: zodOutputFormat(ExtractionResultSchema),
+        // Extraction is transcription, not reasoning. Haiku 5.5 thinks by
+        // default and thinking shares max_tokens with the output, so keep
+        // it low to leave room for long resumes with many projects.
+        effort: "low",
       },
     });
 
