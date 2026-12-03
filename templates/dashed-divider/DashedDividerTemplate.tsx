@@ -1,4 +1,6 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
+import { sectionTitle } from "../shared/sectionTitles";
 import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { renderSectionBody, sectionHasContent } from "../shared/SectionRenderer";
@@ -46,15 +48,6 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
   };
 }
 
-const SECTION_TITLES: Record<string, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-};
-
 export const DashedDividerDocument: React.FC<{ resume: Resume; accentColor?: string }> = ({
   resume,
   accentColor,
@@ -72,7 +65,7 @@ export const DashedDividerDocument: React.FC<{ resume: Resume; accentColor?: str
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.name}>{contact.fullName || "Your Name"}</Text>
           {contact.headline ? <Text style={styles.headline}>{contact.headline}</Text> : null}
@@ -93,12 +86,12 @@ export const DashedDividerDocument: React.FC<{ resume: Resume; accentColor?: str
             <View key={section}>
               <View style={styles.sectionTitleRow}>
                 <Text style={styles.sectionMarker}>»</Text>
-                <Text style={styles.sectionTitle}>{SECTION_TITLES[section]}</Text>
+                <Text style={styles.sectionTitle}>{sectionTitle(section, resume)}</Text>
               </View>
               {renderSectionBody(section, resume, styles)}
             </View>
           ))}
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

@@ -90,6 +90,9 @@ export function buildResumeFromExtraction(extraction: ExtractionResult): Resume 
     projects: [],
     certifications: [],
     awards: [],
-    sectionOrder: [...SECTION_IDS],
+    languages: [],
+  customSection: { title: "", items: [] },
+  sectionOrder: [...SECTION_IDS],
+  hiddenSections: [],
   };
 }

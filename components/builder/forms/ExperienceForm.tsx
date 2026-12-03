@@ -195,6 +195,18 @@ export function ExperienceForm() {
             />
             I currently work here
           </label>
+          <Field label="Key achievements (one bullet per line)">
+            <Textarea
+              rows={5}
+              value={entry.bullets.join("\n")}
+              onChange={(e) => updateEntry(entry.id, { bullets: e.target.value.split("\n") })}
+              placeholder={"Led the migration to a new billing system, cutting failed payments by 20%\nMentored three junior analysts"}
+            />
+          </Field>
+          <p className="-mt-1 text-xs text-zinc-500">
+            Start each line with a verb and include a real result where you have one. For client or
+            project work, you can also add Project Details below.
+          </p>
           <ExperienceProjectsEditor
             projects={entry.projects}
             onChange={(projects) => updateEntry(entry.id, { projects })}

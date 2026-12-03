@@ -1,6 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import dynamic from "next/dynamic";
 import {
   AlignLeft,
@@ -8,10 +25,15 @@ import {
   BadgeCheck,
   Briefcase,
   ChevronDown,
+  Eye,
+  EyeOff,
   FolderGit2,
+  GripVertical,
+  Languages,
   GraduationCap,
   LayoutTemplate,
   ScanSearch,
+  Shapes,
   Sparkles,
   User,
   Wrench,
@@ -27,6 +49,8 @@ import { SkillsForm } from "./forms/SkillsForm";
 import { ProjectsForm } from "./forms/ProjectsForm";
 import { CertificationsForm } from "./forms/CertificationsForm";
 import { AwardsForm } from "./forms/AwardsForm";
+import { LanguagesForm } from "./forms/LanguagesForm";
+import { CustomSectionForm } from "./forms/CustomSectionForm";
 import { TemplatePicker } from "./TemplatePicker";
 import { ColorPicker } from "./ColorPicker";
 import { AIPanel } from "./ai/AIPanel";
@@ -36,7 +60,7 @@ import { AtsReportView } from "@/components/ats/AtsReportView";
 import { JobMatchView, PENDING_JD_KEY } from "@/components/ats/JobMatchView";
 import { useResumeStore } from "@/store/resumeStore";
 import { useEditorUiStore, type MobileTab } from "@/store/editorUiStore";
-import type { Resume } from "@/lib/schema/resume";
+import { normalizeResume, type Resume, type SectionId } from "@/lib/schema/resume";
 
 // pdfjs-dist (used inside PreviewPane) touches browser-only globals (e.g.
 // DOMMatrix) at module-evaluation time, which crashes Next's server render
@@ -90,6 +114,13 @@ const SECTIONS: { id: EditorSectionId; icon: LucideIcon; Form: ComponentType; me
   { id: "projects", icon: FolderGit2, Form: ProjectsForm, meta: (r) => plural(r.projects.length, "project") },
   { id: "certifications", icon: BadgeCheck, Form: CertificationsForm, meta: (r) => plural(r.certifications.length, "certification") },
   { id: "awards", icon: Award, Form: AwardsForm, meta: (r) => plural(r.awards.length, "award") },
+  { id: "languages", icon: Languages, Form: LanguagesForm, meta: (r) => plural(r.languages.length, "language") },
+  {
+    id: "custom",
+    icon: Shapes,
+    Form: CustomSectionForm,
+    meta: (r) => (r.customSection.items.length ? `${r.customSection.title.trim() || "Untitled"} · ${r.customSection.items.length}` : "Empty"),
+  },
   { id: "ats", icon: ScanSearch, Form: AtsSection },
 ];
 
@@ -102,49 +133,176 @@ function initialRequest(): string | null {
   return new URLSearchParams(window.location.search).get("section");
 }
 
+type SectionDef = (typeof SECTIONS)[number];
+const SECTION_BY_ID = new Map(SECTIONS.map((s) => [s.id, s]));
+
+function AccordionItem({
+  def,
+  isOpen,
+  onToggle,
+  resume,
+  headerRef,
+  sortable,
+}: {
+  def: SectionDef;
+  isOpen: boolean;
+  onToggle: () => void;
+  resume: Resume;
+  headerRef: (el: HTMLButtonElement | null) => void;
+  sortable?: { hidden: boolean; onToggleHidden: () => void };
+}) {
+  const { id, icon: Icon, Form, meta } = def;
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled: !sortable,
+  });
+  const hidden = sortable?.hidden ?? false;
+  const label = SECTION_LABELS[id];
+
+  return (
+    <section
+      ref={setNodeRef}
+      aria-labelledby={`sec-${id}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`relative ${isDragging ? "z-10 bg-surface shadow-lg" : ""}`}
+    >
+      <div className={`group flex items-center transition-colors hover:bg-hover ${isOpen ? "bg-surface-2" : ""}`}>
+        {sortable ? (
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`Reorder ${label}`}
+            title="Drag to reorder"
+            className="ml-1 flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted opacity-60 hover:text-ink group-hover:opacity-100 active:cursor-grabbing"
+          >
+            <GripVertical aria-hidden className="h-4 w-4" />
+          </button>
+        ) : (
+          <span aria-hidden className="ml-1 w-6 shrink-0" />
+        )}
+        <h2 className="m-0 min-w-0 flex-1">
+          <button
+            ref={headerRef}
+            id={`sec-${id}`}
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={`panel-${id}`}
+            onClick={onToggle}
+            className="flex w-full scroll-mt-0 items-center gap-3 py-3.5 pl-1.5 pr-2 text-left"
+          >
+            <Icon aria-hidden className={`h-[18px] w-[18px] shrink-0 ${isOpen ? "text-accent-ink" : "text-muted"} ${hidden ? "opacity-50" : ""}`} strokeWidth={1.75} />
+            <span className={`flex-1 truncate font-display text-sm font-semibold ${hidden ? "text-muted line-through decoration-1" : "text-ink"}`}>
+              {id === "custom" && resume.customSection.title.trim() ? resume.customSection.title : label}
+            </span>
+            {hidden ? (
+              <span className="text-xs text-muted">Hidden</span>
+            ) : meta ? (
+              <span className="max-w-[45%] truncate text-xs text-muted">{meta(resume)}</span>
+            ) : null}
+            <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
+          </button>
+        </h2>
+        {sortable ? (
+          <button
+            type="button"
+            onClick={sortable.onToggleHidden}
+            aria-pressed={hidden}
+            aria-label={hidden ? `Show ${label} on the resume` : `Hide ${label} from the resume`}
+            title={hidden ? "Show on resume" : "Hide from resume"}
+            className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink"
+          >
+            {hidden ? <EyeOff aria-hidden className="h-4 w-4" /> : <Eye aria-hidden className="h-4 w-4" />}
+          </button>
+        ) : (
+          <span aria-hidden className="mr-3 w-8 shrink-0" />
+        )}
+      </div>
+      {isOpen ? (
+        <div id={`panel-${id}`} className="@container bg-surface px-5 pb-8 pt-5">
+          {hidden ? (
+            <p className="mb-4 rounded-md bg-surface-2 px-3 py-2 text-xs text-muted">
+              This section is hidden — it won&apos;t appear in the preview or your downloads. Your entries are kept.
+            </p>
+          ) : null}
+          <Form />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function SectionAccordion({ open, onToggle }: { open: EditorSectionId | null; onToggle: (id: EditorSectionId) => void }) {
   const resume = useResumeStore((s) => s.resume);
+  const updateResume = useResumeStore((s) => s.updateResume);
   const headerRefs = useRef<Partial<Record<EditorSectionId, HTMLButtonElement | null>>>({});
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   // Bring a newly opened section's header to the top of the panel.
   useEffect(() => {
     if (open) headerRefs.current[open]?.scrollIntoView({ block: "start" });
   }, [open]);
 
+  // The resume's own section order drives the editor, so what you see here
+  // matches the page. Template and contact stay first, ATS last.
+  const { sectionOrder, hiddenSections } = normalizeResume(resume);
+  const hidden = new Set(hiddenSections);
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    updateResume((draft) => {
+      const order = normalizeResume(draft).sectionOrder;
+      const from = order.indexOf(active.id as SectionId);
+      const to = order.indexOf(over.id as SectionId);
+      if (from === -1 || to === -1) return draft;
+      return { ...draft, sectionOrder: arrayMove(order, from, to) };
+    });
+  }
+
+  function toggleHidden(id: SectionId) {
+    updateResume((draft) => {
+      const current = draft.hiddenSections ?? [];
+      return {
+        ...draft,
+        hiddenSections: current.includes(id) ? current.filter((h) => h !== id) : [...current, id],
+      };
+    });
+  }
+
+  const item = (id: EditorSectionId, sortable?: SectionId) => {
+    const def = SECTION_BY_ID.get(id);
+    if (!def) return null;
+    return (
+      <AccordionItem
+        key={id}
+        def={def}
+        resume={resume}
+        isOpen={open === id}
+        onToggle={() => onToggle(id)}
+        headerRef={(el) => {
+          headerRefs.current[id] = el;
+        }}
+        sortable={sortable ? { hidden: hidden.has(sortable), onToggleHidden: () => toggleHidden(sortable) } : undefined}
+      />
+    );
+  };
+
+  const movable = sectionOrder.filter((id) => SECTION_BY_ID.has(id));
+
   return (
     <div className="divide-y divide-line">
-      {SECTIONS.map(({ id, icon: Icon, Form, meta }) => {
-        const isOpen = open === id;
-        return (
-          <section key={id} aria-labelledby={`sec-${id}`}>
-            <h2 className="m-0">
-              <button
-                ref={(el) => {
-                  headerRefs.current[id] = el;
-                }}
-                id={`sec-${id}`}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`panel-${id}`}
-                onClick={() => onToggle(id)}
-                className={`flex w-full scroll-mt-0 items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-hover ${
-                  isOpen ? "bg-surface-2" : ""
-                }`}
-              >
-                <Icon aria-hidden className={`h-[18px] w-[18px] shrink-0 ${isOpen ? "text-accent-ink" : "text-muted"}`} strokeWidth={1.75} />
-                <span className="flex-1 font-display text-sm font-semibold text-ink">{SECTION_LABELS[id]}</span>
-                {meta ? <span className="max-w-[45%] truncate text-xs text-muted">{meta(resume)}</span> : null}
-                <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
-              </button>
-            </h2>
-            {isOpen ? (
-              <div id={`panel-${id}`} className="@container bg-surface px-5 pb-8 pt-5">
-                <Form />
-              </div>
-            ) : null}
-          </section>
-        );
-      })}
+      {item("template")}
+      {item("contact")}
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={movable} strategy={verticalListSortingStrategy}>
+          <div className="divide-y divide-line">{movable.map((id) => item(id, id))}</div>
+        </SortableContext>
+      </DndContext>
+      {item("ats")}
     </div>
   );
 }

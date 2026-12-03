@@ -1,6 +1,8 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
+import { sectionTitle } from "../shared/sectionTitles";
 import type { Style } from "@react-pdf/types";
-import type { Resume, SectionId } from "@/lib/schema/resume";
+import type { Resume } from "@/lib/schema/resume";
 import { renderSectionBody, sectionHasContent } from "../shared/SectionRenderer";
 import { PhotoOrPlaceholder } from "../shared/PhotoOrPlaceholder";
 import { registerResumeFonts } from "../shared/fonts";
@@ -13,16 +15,6 @@ const DEFAULT_ACCENT = "#dd6b4c";
 // regardless of which accent color is picked, the same way it stays
 // unchanged in the reference regardless of theme.
 const HEADER_BG = "#28303f";
-
-const SECTION_TITLES: Record<SectionId, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-  awards: "Awards",
-};
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
@@ -141,7 +133,7 @@ export const SlateHeaderBandDocument: React.FC<{ resume: Resume; accentColor?: s
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.headerBand}>
           <View style={styles.headerText}>
             <Text style={styles.name}>{contact.fullName || "Your Name"}</Text>
@@ -166,7 +158,7 @@ export const SlateHeaderBandDocument: React.FC<{ resume: Resume; accentColor?: s
             <View key={section}>
               <View style={styles.sectionTitleRow}>
                 <View style={styles.sectionMarker} />
-                <Text style={styles.sectionTitle}>{SECTION_TITLES[section]}</Text>
+                <Text style={styles.sectionTitle}>{sectionTitle(section, resume)}</Text>
               </View>
               {section === "skills" ? (
                 <SkillChips resume={resume} styles={styles} />
@@ -176,7 +168,7 @@ export const SlateHeaderBandDocument: React.FC<{ resume: Resume; accentColor?: s
             </View>
           ))}
         </View>
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

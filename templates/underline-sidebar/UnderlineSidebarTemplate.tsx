@@ -1,6 +1,8 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
+import { DEFAULT_SECTION_TITLES, sectionTitle } from "../shared/sectionTitles";
 import type { Style } from "@react-pdf/types";
-import type { Resume, SectionId } from "@/lib/schema/resume";
+import type { Resume } from "@/lib/schema/resume";
 import { renderSectionBody, sectionHasContent } from "../shared/SectionRenderer";
 import { formatDateRange } from "../shared/formatDateRange";
 import { registerResumeFonts } from "../shared/fonts";
@@ -9,16 +11,6 @@ import type { SectionStyleContract } from "../shared/styleContract";
 registerResumeFonts();
 
 const DEFAULT_ACCENT = "#3f3f46";
-
-const SECTION_TITLES: Record<SectionId, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-  awards: "Awards",
-};
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
@@ -175,7 +167,7 @@ export const UnderlineSidebarDocument: React.FC<{ resume: Resume; accentColor?: 
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.name}>{contact.fullName || "Your Name"}</Text>
           {contact.headline ? <Text style={styles.headline}>{contact.headline}</Text> : null}
@@ -203,14 +195,14 @@ export const UnderlineSidebarDocument: React.FC<{ resume: Resume; accentColor?: 
             ) : null}
             {sectionHasContent("education", resume) ? (
               <View>
-                <Text style={styles.sectionTitle}>{SECTION_TITLES.education}</Text>
+                <Text style={styles.sectionTitle}>{DEFAULT_SECTION_TITLES.education}</Text>
                 <View style={styles.titleBar} />
                 <CompactEducationList resume={resume} styles={styles} />
               </View>
             ) : null}
             {sectionHasContent("certifications", resume) ? (
               <View>
-                <Text style={styles.sectionTitle}>{SECTION_TITLES.certifications}</Text>
+                <Text style={styles.sectionTitle}>{DEFAULT_SECTION_TITLES.certifications}</Text>
                 <View style={styles.titleBar} />
                 <CompactCertificationList resume={resume} styles={styles} />
               </View>
@@ -220,14 +212,14 @@ export const UnderlineSidebarDocument: React.FC<{ resume: Resume; accentColor?: 
           <View style={styles.mainColumn}>
             {mainSections.map((section) => (
               <View key={section}>
-                <Text style={styles.sectionTitle}>{SECTION_TITLES[section]}</Text>
+                <Text style={styles.sectionTitle}>{sectionTitle(section, resume)}</Text>
                 <View style={styles.titleBar} />
                 {renderSectionBody(section, resume, styles)}
               </View>
             ))}
           </View>
         </View>
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

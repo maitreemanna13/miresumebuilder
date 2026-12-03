@@ -1,4 +1,5 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
 import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
@@ -83,7 +84,7 @@ export const ColorBlockDocument: React.FC<{ resume: Resume; accentColor?: string
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.header}>
           <View style={styles.nameBlock}>
             <Text style={styles.name}>{contact.fullName || "Your Name"}</Text>
@@ -103,7 +104,7 @@ export const ColorBlockDocument: React.FC<{ resume: Resume; accentColor?: string
         {resume.sectionOrder.map((section) => (
           <SectionRenderer key={section} section={section} resume={resume} styles={styles} />
         ))}
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

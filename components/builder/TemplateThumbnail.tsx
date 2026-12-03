@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Resume } from "@/lib/schema/resume";
 import type { ResumeTemplate } from "@/templates/types";
 import { renderPdfToCanvases } from "@/lib/pdf/renderPdfPreview";
+import { resumeForOutput } from "@/lib/schema/resume";
 
 // Rendering all 42 templates' PDFs to canvas up front (unlike a single
 // live-preview pane) would be a real perf hit, especially on mobile — so
@@ -55,7 +56,7 @@ export function TemplateThumbnail({
       setStatus("loading");
       try {
         await renderPdfToCanvases(
-          <template.Document resume={resume} accentColor={accentColor} />,
+          <template.Document resume={resumeForOutput(resume)} accentColor={accentColor} />,
           container!,
           { maxPages: 1, scale, canvasClassName: "block w-full" }
         );

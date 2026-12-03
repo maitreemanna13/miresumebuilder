@@ -1,4 +1,5 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
 import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer, sectionHasContent } from "../shared/SectionRenderer";
@@ -152,7 +153,7 @@ export const ModernSidebarDocument: React.FC<{ resume: Resume; accentColor?: str
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.columns}>
           <View style={styles.sidebar}>
             <PhotoOrPlaceholder photoDataUrl={contact.photoDataUrl} style={styles.photo} />
@@ -197,7 +198,7 @@ export const ModernSidebarDocument: React.FC<{ resume: Resume; accentColor?: str
             ))}
           </View>
         </View>
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
+  FileText,
   LayoutTemplate,
   MoreHorizontal,
   Redo2,
@@ -23,6 +24,7 @@ import { SAMPLE_RESUME } from "@/lib/sampleResume";
 import type { Resume } from "@/lib/schema/resume";
 import { ExportButtons } from "./ExportButtons";
 import { ColorPicker } from "./ColorPicker";
+import { PAPER_SIZES } from "@/lib/paperSize";
 
 const ICON_BTN =
   "inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 font-display text-sm font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40";
@@ -78,6 +80,33 @@ function SaveStatus() {
         </>
       )}
     </span>
+  );
+}
+
+function PageSettings() {
+  const paperSize = useResumeStore((s) => s.paperSize);
+  const setPaperSize = useResumeStore((s) => s.setPaperSize);
+  return (
+    <fieldset className="p-4">
+      <legend className="mb-2 text-xs font-medium text-zinc-500">Paper size</legend>
+      <div className="flex flex-col gap-1">
+        {PAPER_SIZES.map((p) => (
+          <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink hover:bg-hover">
+            <input
+              type="radio"
+              name="paper-size"
+              checked={paperSize === p.id}
+              onChange={() => setPaperSize(p.id)}
+              className="accent-[var(--plum)]"
+            />
+            {p.label}
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 text-xs leading-5 text-muted">
+        Used for the preview, PDF and Word downloads. Most employers in India expect A4.
+      </p>
+    </fieldset>
   );
 }
 
@@ -210,6 +239,9 @@ export function EditorToolbar({ onOpenSection }: { onOpenSection: (id: "template
           >
             <ColorPicker />
           </Popover>
+          <Popover label="Page" title="Page settings" icon={<FileText aria-hidden className="h-4 w-4" />}>
+            <PageSettings />
+          </Popover>
           <button
             type="button"
             onClick={() => setPreviewMode(!previewMode)}
@@ -222,7 +254,7 @@ export function EditorToolbar({ onOpenSection }: { onOpenSection: (id: "template
           </button>
           <button type="button" onClick={toggleAiPanel} className={ICON_BTN} title="Show or hide the AI assistant">
             <Sparkles aria-hidden className="h-4 w-4" />
-            <span className="hidden xl:inline">AI Assistant</span>
+            <span className="hidden 2xl:inline">AI Assistant</span>
           </button>
         </div>
           <Popover label="More" icon={<MoreHorizontal aria-hidden className="h-4 w-4" />}>

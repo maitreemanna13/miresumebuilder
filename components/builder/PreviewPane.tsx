@@ -7,6 +7,7 @@ import { useResumeStore } from "@/store/resumeStore";
 import { getTemplate } from "@/templates/registry";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { renderPdfToCanvases } from "@/lib/pdf/renderPdfPreview";
+import { resumeForOutput } from "@/lib/schema/resume";
 
 // Width of an A4 page at 100% zoom, in CSS pixels (210mm at 96dpi).
 const A4_WIDTH_PX = 794;
@@ -36,6 +37,7 @@ export function PreviewPane() {
   const templateId = useResumeStore((s) => s.selectedTemplateId);
   const accentColor = useResumeStore((s) => s.selectedAccentColor);
   const hasHydrated = useResumeStore((s) => s.hasHydrated);
+  const paperSize = useResumeStore((s) => s.paperSize);
 
   // Regenerating the PDF on every keystroke is wasteful; wait until the
   // user pauses briefly before re-rendering the live preview.
@@ -65,9 +67,9 @@ export function PreviewPane() {
         // 2x the PDF's native scale keeps text crisp on high-DPI screens
         // and up to 200% zoom; CSS scales the canvas to the chosen width.
         await renderPdfToCanvases(
-          <Document resume={debouncedResume} accentColor={accentColor ?? undefined} />,
+          <Document resume={resumeForOutput(debouncedResume)} accentColor={accentColor ?? undefined} />,
           container,
-          { scale: 2, canvasClassName: "mb-6 block bg-white shadow-md last:mb-0" }
+          { scale: 2, canvasClassName: "mb-6 block bg-white shadow-md last:mb-0", paperSize }
         );
         if (cancelled) return;
         setPageCount(container.children.length);
@@ -84,7 +86,7 @@ export function PreviewPane() {
     return () => {
       cancelled = true;
     };
-  }, [hasHydrated, isEmpty, debouncedResume, templateId, accentColor]);
+  }, [hasHydrated, isEmpty, debouncedResume, templateId, accentColor, paperSize]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);

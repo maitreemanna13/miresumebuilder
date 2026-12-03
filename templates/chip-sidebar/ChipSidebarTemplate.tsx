@@ -1,4 +1,5 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
 import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer, sectionHasContent } from "../shared/SectionRenderer";
@@ -142,7 +143,7 @@ export const ChipSidebarDocument: React.FC<{ resume: Resume; accentColor?: strin
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.edgeStripe} fixed />
 
         <View style={styles.header}>
@@ -188,7 +189,7 @@ export const ChipSidebarDocument: React.FC<{ resume: Resume; accentColor?: strin
             ) : null}
           </View>
         </View>
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

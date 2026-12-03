@@ -2,6 +2,26 @@
 
 ## Unreleased — `feature/rose-editorial-redesign`
 
+### Phase 3 (part 2): sections, page size, AI bullet fix
+- **Fix: role bullet points.** Bullets written directly under a job (not under one of its
+  projects) were stored but never printed, so AI rewrites of them changed nothing visible.
+  All 41 templates and the Word export now print them; the Experience form has a
+  "Key achievements" field for them; the AI can rewrite both role and project bullets,
+  and its suggestions show original and suggested text side by side.
+- **Reorder sections** by dragging the handle in the section list (or with the keyboard:
+  Space to pick up, arrows to move, Space to drop). The order is the resume's own, so the
+  preview and downloads follow it.
+- **Hide sections** with the eye button: hidden sections keep their entries but are left
+  out of the preview, PDF, Word, ATS check and job match.
+- **New sections**: Languages (with proficiency) and one custom section with its own title
+  (e.g. Volunteering, Publications), printed by every template and the Word export.
+- **Paper size**: A4 or US Letter (toolbar → Page), used by the preview and both downloads.
+  US Letter stays the default so existing resumes don't change.
+- Bullets typed with their own marker ("• ", "- ", "1.") no longer print a double bullet.
+- Saved resumes from earlier versions are upgraded in place (store version 3).
+- Typography controls (font, size, spacing) are not included: each of the 41 templates
+  has its own fixed type scale, and a global setting would break their layouts.
+
 ### Phase 3 (part 1): editor workspace
 - **Three-panel layout** (`components/builder/BuilderShell.tsx`): collapsible section list on
   the left, live preview in the centre, AI assistant on the right (≥1280px). Between 768 and

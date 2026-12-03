@@ -92,5 +92,8 @@ export const SAMPLE_RESUME: Resume = {
       description: "Recognized for leading the microservices migration that cut p99 latency by 60%.",
     },
   ],
+  languages: [],
+  customSection: { title: "", items: [] },
   sectionOrder: [...SECTION_IDS],
+  hiddenSections: [],
 };

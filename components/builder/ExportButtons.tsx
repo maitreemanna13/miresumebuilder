@@ -13,6 +13,7 @@ export function ExportButtons() {
   const resume = useResumeStore((s) => s.resume);
   const selectedTemplateId = useResumeStore((s) => s.selectedTemplateId);
   const selectedAccentColor = useResumeStore((s) => s.selectedAccentColor);
+  const paperSize = useResumeStore((s) => s.paperSize);
   const [loading, setLoading] = useState<ExportFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showTipJar, setShowTipJar] = useState(false);
@@ -28,6 +29,7 @@ export function ExportButtons() {
           resume,
           templateId: selectedTemplateId,
           accentColor: selectedAccentColor ?? undefined,
+          paperSize,
         }),
       });
 

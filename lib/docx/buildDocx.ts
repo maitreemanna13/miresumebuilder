@@ -2,21 +2,25 @@ import { Document, Packer, Paragraph, TextRun, HeadingLevel } from "docx";
 import type { Resume, SectionId } from "@/lib/schema/resume";
 import { formatDateRange } from "@/templates/shared/formatDateRange";
 import { projectDetailLines } from "@/templates/shared/ExperienceProjects";
+import { cleanBullet, languagesLine, sectionTitle } from "@/templates/shared/sectionTitles";
 
-const SECTION_TITLES: Record<SectionId, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-  awards: "Awards",
-};
+function bulletParagraphs(bullets: string[]): Paragraph[] {
+  return bullets
+    .map(cleanBullet)
+    .filter(Boolean)
+    .map((text) => new Paragraph({ text, bullet: { level: 0 } }));
+}
 
 // A single, template-independent, ATS-friendly layout — Word exports are
 // used for parsing by applicant-tracking systems and further manual
 // editing, not visual fidelity to the chosen on-screen template.
-export async function buildResumeDocx(resume: Resume): Promise<Buffer> {
+// Word page sizes in twentieths of a point.
+const DOCX_PAGE = {
+  A4: { width: 11906, height: 16838 },
+  LETTER: { width: 12240, height: 15840 },
+} as const;
+
+export async function buildResumeDocx(resume: Resume, paperSize: keyof typeof DOCX_PAGE = "LETTER"): Promise<Buffer> {
   const children: Paragraph[] = [
     new Paragraph({ text: resume.contact.fullName || "Your Name", heading: HeadingLevel.TITLE }),
   ];
@@ -46,7 +50,7 @@ export async function buildResumeDocx(resume: Resume): Promise<Buffer> {
 
     children.push(
       new Paragraph({
-        text: SECTION_TITLES[section],
+        text: sectionTitle(section, resume),
         heading: HeadingLevel.HEADING_2,
         spacing: { before: 200, after: 100 },
       })
@@ -54,7 +58,7 @@ export async function buildResumeDocx(resume: Resume): Promise<Buffer> {
     children.push(...sectionParagraphs);
   }
 
-  const doc = new Document({ sections: [{ children }] });
+  const doc = new Document({ sections: [{ properties: { page: { size: DOCX_PAGE[paperSize] } }, children }] });
   return Packer.toBuffer(doc);
 }
 
@@ -80,6 +84,7 @@ function buildSectionParagraphs(section: SectionId, resume: Resume): Paragraph[]
           }),
         ];
         if (entry.location) paragraphs.push(new Paragraph({ text: entry.location }));
+        paragraphs.push(...bulletParagraphs(entry.bullets));
         let projectHeadingAdded = false;
         for (const project of entry.projects) {
           const projectBullets = project.bullets.filter((b) => b.trim());
@@ -111,7 +116,7 @@ function buildSectionParagraphs(section: SectionId, resume: Resume): Paragraph[]
             paragraphs.push(new Paragraph({ children: [new TextRun({ text: duration, italics: true })] }));
           }
           for (const bullet of projectBullets) {
-            paragraphs.push(new Paragraph({ text: bullet, bullet: { level: 0 } }));
+            paragraphs.push(new Paragraph({ text: cleanBullet(bullet), bullet: { level: 0 } }));
           }
         }
         return paragraphs;
@@ -137,7 +142,7 @@ function buildSectionParagraphs(section: SectionId, resume: Resume): Paragraph[]
           }),
         ];
         for (const bullet of entry.bullets) {
-          if (bullet.trim()) paragraphs.push(new Paragraph({ text: bullet, bullet: { level: 0 } }));
+          if (cleanBullet(bullet)) paragraphs.push(new Paragraph({ text: cleanBullet(bullet), bullet: { level: 0 } }));
         }
         return paragraphs;
       });
@@ -167,7 +172,7 @@ function buildSectionParagraphs(section: SectionId, resume: Resume): Paragraph[]
         ];
         if (entry.description) paragraphs.push(new Paragraph({ text: entry.description }));
         for (const bullet of entry.bullets) {
-          if (bullet.trim()) paragraphs.push(new Paragraph({ text: bullet, bullet: { level: 0 } }));
+          if (cleanBullet(bullet)) paragraphs.push(new Paragraph({ text: cleanBullet(bullet), bullet: { level: 0 } }));
         }
         return paragraphs;
       });
@@ -198,6 +203,25 @@ function buildSectionParagraphs(section: SectionId, resume: Resume): Paragraph[]
         if (entry.description) paragraphs.push(new Paragraph({ text: entry.description }));
         return paragraphs;
       });
+
+    case "languages": {
+      const line = languagesLine(resume);
+      return line ? [new Paragraph({ text: line })] : [];
+    }
+
+    case "custom":
+      return (resume.customSection?.items ?? [])
+        .filter((item) => item.title.trim())
+        .flatMap((item) => [
+          new Paragraph({
+            children: [
+              new TextRun({ text: item.title, bold: true }),
+              ...(item.subtitle ? [new TextRun({ text: ` — ${item.subtitle}` })] : []),
+              ...(item.date ? [new TextRun({ text: `    ${item.date}`, italics: true })] : []),
+            ],
+          }),
+          ...bulletParagraphs(item.bullets),
+        ]);
 
     default:
       return [];
