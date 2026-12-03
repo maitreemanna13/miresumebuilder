@@ -6,6 +6,14 @@ import { extractDocxText } from "@/lib/parsing/docxText";
 import { buildResumeFromExtraction } from "@/lib/parsing/buildResumeFromExtraction";
 import { ExtractionResultSchema, EXTRACT_SYSTEM_PROMPT } from "@/lib/ai/extract";
 import { ResumeSchema } from "@/lib/schema/resume";
+import { auth } from "@/auth";
+import { AI_CREDIT_COST } from "@/lib/billing/plans";
+import {
+  consumeCredits,
+  creditLimitMessage,
+  getRequester,
+  refundCredits,
+} from "@/lib/billing/credits";
 
 export const runtime = "nodejs";
 // A long resume with many projects can take well over a minute to extract;
@@ -68,6 +76,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Charged only once the file is known to contain readable text — an
+  // unreadable or wrong-type upload never costs a credit.
+  const session = await auth();
+  const requester = getRequester(request, session?.user?.id);
+  const spent = await consumeCredits(requester, AI_CREDIT_COST.import);
+  if (!spent.ok) {
+    return spent.reason === "limit"
+      ? NextResponse.json(
+          { error: creditLimitMessage(requester), code: "CREDITS_EXHAUSTED" },
+          { status: 402 }
+        )
+      : NextResponse.json(
+          { error: "Resume import is temporarily unavailable. Please try again shortly." },
+          { status: 503 }
+        );
+  }
+
+  let succeeded = false;
   try {
     const response = await anthropic.messages.parse({
       model: REFINE_MODEL,
@@ -104,9 +130,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    succeeded = true;
     return NextResponse.json({ resume: validated.data });
   } catch (err) {
     console.error("Resume extraction failed:", err);
     return NextResponse.json({ error: "AI extraction failed. Please try again." }, { status: 500 });
+  } finally {
+    if (!succeeded) await refundCredits(requester, spent);
   }
 }

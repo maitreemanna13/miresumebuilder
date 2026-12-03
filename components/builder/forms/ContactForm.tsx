@@ -64,8 +64,8 @@ export function ContactForm() {
     <div className="flex flex-col gap-4">
       {!contact.fullName.trim() ? (
         <p className="rounded-md bg-indigo-50 px-3 py-2 text-xs text-indigo-700">
-          Let's build your resume — start by filling in your details below. Don't worry about
-          getting the wording perfect; once you've added some content, the{" "}
+          Let&apos;s build your resume — start by filling in your details below. Don&apos;t worry about
+          getting the wording perfect; once you&apos;ve added some content, the{" "}
           <span className="font-medium">AI Assistant</span> tab can help refine it for you.
         </p>
       ) : null}
@@ -111,7 +111,7 @@ export function ContactForm() {
         </div>
         {photoError ? <p className="mt-1 text-xs text-red-600">{photoError}</p> : null}
         <p className="mt-1 text-xs text-zinc-400">
-          Only shown on templates with a photo slot — look for "Photo" or sidebar-style templates.
+          Only shown on templates with a photo slot — look for &quot;Photo&quot; or sidebar-style templates.
         </p>
       </Field>
 

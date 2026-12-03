@@ -4,6 +4,15 @@ import { useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { PENDING_JD_KEY } from "@/components/ats/JobMatchView";
+
+// A job description handed over from the keyword matcher opens this form
+// pre-filled. Read without removing (initialisers may run twice in dev);
+// it's cleared once the user submits or cancels.
+function pendingJobDescription(): string {
+  if (typeof window === "undefined") return "";
+  return sessionStorage.getItem(PENDING_JD_KEY) ?? "";
+}
 
 const MAX_JOB_DESCRIPTION_LENGTH = 8000;
 
@@ -14,10 +23,10 @@ export function TailorToJobForm({
   onSubmit: (instruction: string, jobDescription: string) => void;
   disabled: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => !!pendingJobDescription());
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
-  const [jobDescription, setJobDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState(pendingJobDescription);
 
   function handleSubmit() {
     const trimmed = jobDescription.trim();
@@ -30,6 +39,7 @@ export function TailorToJobForm({
         ? `Tailor resume for ${title || "this role"}${companyName ? ` at ${companyName}` : ""}`
         : "Tailor resume for pasted job description";
 
+    sessionStorage.removeItem(PENDING_JD_KEY);
     onSubmit(instruction, trimmed);
     setJobTitle("");
     setCompany("");
@@ -55,7 +65,10 @@ export function TailorToJobForm({
         <p className="text-sm font-medium text-zinc-700">Tailor to a job posting</p>
         <button
           type="button"
-          onClick={() => setExpanded(false)}
+          onClick={() => {
+            sessionStorage.removeItem(PENDING_JD_KEY);
+            setExpanded(false);
+          }}
           className="text-xs text-zinc-500 hover:text-zinc-700"
         >
           Cancel
@@ -95,7 +108,7 @@ export function TailorToJobForm({
         disabled={disabled || !jobDescription.trim()}
         className="self-end rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700 disabled:opacity-50"
       >
-        Tailor resume
+        Tailor resume (1 credit)
       </button>
     </div>
   );

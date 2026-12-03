@@ -7,6 +7,14 @@ import {
   REFINE_SYSTEM_PROMPT,
   buildRefineUserMessage,
 } from "@/lib/ai/refine";
+import { auth } from "@/auth";
+import { AI_CREDIT_COST } from "@/lib/billing/plans";
+import {
+  consumeCredits,
+  creditLimitMessage,
+  getRequester,
+  refundCredits,
+} from "@/lib/billing/credits";
 
 export const runtime = "nodejs";
 
@@ -49,6 +57,25 @@ export async function POST(request: NextRequest) {
     jobDescriptionText = jobDescription;
   }
 
+  // Credits are checked only after the request is known to be valid, so a
+  // malformed request never costs the user anything.
+  const session = await auth();
+  const requester = getRequester(request, session?.user?.id);
+  const cost = jobDescriptionText ? AI_CREDIT_COST.tailor : AI_CREDIT_COST.refine;
+  const spent = await consumeCredits(requester, cost);
+  if (!spent.ok) {
+    return spent.reason === "limit"
+      ? NextResponse.json(
+          { error: creditLimitMessage(requester), code: "CREDITS_EXHAUSTED" },
+          { status: 402 }
+        )
+      : NextResponse.json(
+          { error: "AI is temporarily unavailable. Please try again shortly." },
+          { status: 503 }
+        );
+  }
+
+  let succeeded = false;
   try {
     const response = await anthropic.messages.parse({
       model: REFINE_MODEL,
@@ -80,6 +107,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    succeeded = true;
     return NextResponse.json(response.parsed_output);
   } catch (err) {
     console.error("Refine request failed:", err);
@@ -97,5 +125,7 @@ export async function POST(request: NextRequest) {
       );
     }
     return NextResponse.json({ error: "AI refinement failed. Please try again." }, { status: 500 });
+  } finally {
+    if (!succeeded) await refundCredits(requester, spent);
   }
 }

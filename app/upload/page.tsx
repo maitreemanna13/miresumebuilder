@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { UploadModal } from "@/components/upload/UploadModal";
 import type { Resume } from "@/lib/schema/resume";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { track } from "@/lib/analytics";
 
 type Choice = "new" | "existing" | null;
 
@@ -15,6 +17,7 @@ export default function UploadStartPage() {
   const [showModal, setShowModal] = useState(false);
 
   function handleContinue() {
+    if (choice) track("journey_start", { journey: choice === "new" ? "create" : "upload", from: "upload_page" });
     if (choice === "new") {
       router.push("/build");
     } else if (choice === "existing") {
@@ -28,13 +31,16 @@ export default function UploadStartPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-16 text-center">
+    <>
+    <SiteHeader />
+    <main id="main" className="mx-auto flex max-w-3xl flex-col items-center px-6 py-16 text-center">
       <h1 className="text-3xl font-bold text-zinc-900">Let&apos;s build your resume</h1>
       <p className="mt-2 text-zinc-500">Choose how you&apos;d like to get started.</p>
 
       <div className="mt-10 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
         <button
           type="button"
+          aria-pressed={choice === "new"}
           onClick={() => setChoice("new")}
           className={`rounded-lg border-2 p-6 text-left transition-colors ${
             choice === "new"
@@ -48,6 +54,7 @@ export default function UploadStartPage() {
 
         <button
           type="button"
+          aria-pressed={choice === "existing"}
           onClick={() => setChoice("existing")}
           className={`relative rounded-lg border-2 p-6 text-left transition-colors ${
             choice === "existing"
@@ -86,6 +93,7 @@ export default function UploadStartPage() {
       {showModal ? (
         <UploadModal onExtracted={handleExtracted} onClose={() => setShowModal(false)} />
       ) : null}
-    </div>
+    </main>
+    </>
   );
 }

@@ -15,8 +15,48 @@ model User {
   image         String?
   visitCount    Int       @default(0)
   downloadCount Int       @default(0)
+  // Billing — all additive with safe defaults, so existing users keep working.
+  // Purchased credit-pack balance (₹10 pack); never expires.
+  creditBalance        Int       @default(0)
+  // Active time-boxed plan ("starter" / "pro"), null on the free tier.
+  planId               String?
+  planExpiresAt        DateTime?
+  // Credits remaining in the current plan period.
+  planCreditsRemaining Int       @default(0)
   accounts      Account[]
   sessions      Session[]
+  payments      Payment[]
+}
+
+// One row per checkout attempt. Amount is always taken from the server-side
+// catalog (lib/billing/plans.ts), never from the client.
+model Payment {
+  id                String    @id @default(cuid())
+  userId            String
+  productId         String
+  amountPaise       Int
+  currency          String    @default("INR")
+  provider          String    @default("razorpay")
+  providerOrderId   String    @unique
+  providerPaymentId String?   @unique
+  // created -> paid | failed. Fulfilment only ever happens on the
+  // created -> paid transition, which makes verify + webhook idempotent.
+  status            String    @default("created")
+  createdAt         DateTime  @default(now())
+  paidAt            DateTime?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Free-tier daily AI usage counter. `key` is "u:<userId>" for signed-in users
+// or "ip:<sha256(ip+secret)>" for anonymous visitors — raw IPs are never stored.
+model AiUsage {
+  key   String
+  day   String
+  count Int    @default(0)
+
+  @@id([key, day])
 }
 
 model Account {

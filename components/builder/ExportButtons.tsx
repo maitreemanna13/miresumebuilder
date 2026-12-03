@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { TipJarToast } from "./TipJarToast";
+import { track } from "@/lib/analytics";
 
 type ExportFormat = "pdf" | "docx";
 
@@ -34,6 +35,7 @@ export function ExportButtons() {
         // The builder is open to everyone — only downloading requires an
         // account. Resume content stays in localStorage, so it's untouched
         // when the user comes back after signing in.
+        track("export_signin_prompt", { format });
         router.push("/login?callbackUrl=/build");
         return;
       }
@@ -52,9 +54,13 @@ export function ExportButtons() {
       link.href = url;
       link.download = fileName;
       link.click();
-      URL.revokeObjectURL(url);
+      // Revoking synchronously can cancel the download in some browsers
+      // (notably Safari) before it has started reading the blob.
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      track("export_succeeded", { format, template: selectedTemplateId });
       setShowTipJar(true);
     } catch (err) {
+      track("export_failed", { format });
       setError(err instanceof Error ? err.message : "Export failed");
     } finally {
       setLoading(null);

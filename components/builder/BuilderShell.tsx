@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { SectionNav, SECTION_LABELS, type NavSectionId } from "./SectionNav";
 import { ContactForm } from "./forms/ContactForm";
@@ -15,6 +15,8 @@ import { TemplatePicker } from "./TemplatePicker";
 import { ColorPicker } from "./ColorPicker";
 import { AIPanel } from "./ai/AIPanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
+import { AtsReportView } from "@/components/ats/AtsReportView";
+import { JobMatchView, PENDING_JD_KEY } from "@/components/ats/JobMatchView";
 
 // pdfjs-dist (used inside PreviewPane) touches browser-only globals (e.g.
 // DOMMatrix) at module-evaluation time, which crashes Next's server render
@@ -40,11 +42,48 @@ const SECTION_FORMS: Record<NavSectionId, ComponentType> = {
   projects: ProjectsForm,
   certifications: CertificationsForm,
   awards: AwardsForm,
+  ats: AtsSection,
   ai: AIPanel,
 };
 
+const NAV_IDS = Object.keys(SECTION_FORMS) as NavSectionId[];
+
+// The builder only renders after the store hydrates on the client, so
+// reading the URL in the initial state is safe (never runs during SSR).
+function initialSection(): NavSectionId {
+  if (typeof window === "undefined") return "contact";
+  const requested = new URLSearchParams(window.location.search).get("section");
+  return NAV_IDS.includes(requested as NavSectionId) ? (requested as NavSectionId) : "contact";
+}
+
+function AtsSection() {
+  return (
+    <div className="flex flex-col gap-8">
+      <AtsReportView inBuilder />
+      <div>
+        <h3 className="mb-3 text-base font-semibold text-zinc-900">Match to a job</h3>
+        <JobMatchView
+          onTailor={(jd) => {
+            sessionStorage.setItem(PENDING_JD_KEY, jd);
+            window.dispatchEvent(new CustomEvent("builder:open-section", { detail: "ai" }));
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function BuilderShell() {
-  const [active, setActive] = useState<NavSectionId>("contact");
+  const [active, setActive] = useState<NavSectionId>(initialSection);
+
+  useEffect(() => {
+    const open = (e: Event) => {
+      const id = (e as CustomEvent<NavSectionId>).detail;
+      if (NAV_IDS.includes(id)) setActive(id);
+    };
+    window.addEventListener("builder:open-section", open);
+    return () => window.removeEventListener("builder:open-section", open);
+  }, []);
   // Below `md`, the two-pane layout doesn't fit a phone-width screen — only
   // one pane shows at a time there, switched via the toggle bar below,
   // instead of squeezing both into an unusably narrow column each.

@@ -6,14 +6,15 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { TEMPLATES } from "@/templates/registry";
-import type { TemplateTag } from "@/templates/types";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
-
-const FILTERS: { id: TemplateTag | "all"; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "photo", label: "With photo" },
-  { id: "sidebar", label: "Sidebar layout" },
-];
+import {
+  AtsBadge,
+  DEFAULT_TEMPLATE_FILTERS,
+  TemplateFilters,
+  filterTemplates,
+} from "@/components/templates/TemplateFilters";
+import { track } from "@/lib/analytics";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
 // pdf.js (used inside TemplateThumbnail) touches browser-only globals at
 // module-evaluation time, so it must never be evaluated during SSR — same
@@ -38,18 +39,18 @@ export default function ChooseTemplatePage() {
   const setSelectedTemplateId = useResumeStore((s) => s.setSelectedTemplateId);
   const selectedAccentColor = useResumeStore((s) => s.selectedAccentColor);
   const setSelectedAccentColor = useResumeStore((s) => s.setSelectedAccentColor);
-  const [activeFilter, setActiveFilter] = useState<TemplateTag | "all">("all");
-
-  const visibleTemplates =
-    activeFilter === "all" ? TEMPLATES : TEMPLATES.filter((t) => t.tags?.includes(activeFilter));
+  const [filters, setFilters] = useState(DEFAULT_TEMPLATE_FILTERS);
+  const visibleTemplates = filterTemplates(TEMPLATES, filters);
 
   if (!hasHydrated) {
     return <div className="p-8 text-sm text-zinc-500">Loading…</div>;
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col items-center px-6 py-16">
-      <h1 className="text-3xl font-bold text-zinc-900">Choose your template</h1>
+    <>
+    <SiteHeader />
+    <main id="main" className="mx-auto flex max-w-5xl flex-col items-center px-6 py-16">
+      <h1 className="text-center text-3xl font-bold text-zinc-900">Choose your template</h1>
       <p className="mt-2 text-center text-zinc-500">
         Each preview uses the details we found in your resume. Pick your favorite — you can
         change it anytime.
@@ -79,21 +80,12 @@ export default function ChooseTemplatePage() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-center gap-2">
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.id}
-            type="button"
-            onClick={() => setActiveFilter(filter.id)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              activeFilter === filter.id
-                ? "border-indigo-600 bg-indigo-600 text-white"
-                : "border-zinc-300 text-zinc-600 hover:border-indigo-300"
-            }`}
-          >
-            {filter.label}
-          </button>
-        ))}
+      <div className="mt-6 w-full">
+        <TemplateFilters
+          value={filters}
+          onChange={setFilters}
+          resultCount={visibleTemplates.length}
+        />
       </div>
 
       <div className="mt-8 grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
@@ -103,7 +95,11 @@ export default function ChooseTemplatePage() {
             <button
               key={template.id}
               type="button"
-              onClick={() => setSelectedTemplateId(template.id)}
+              aria-pressed={isSelected}
+              onClick={() => {
+                setSelectedTemplateId(template.id);
+                track("template_selected", { template: template.id, from: "gallery" });
+              }}
               className={`flex flex-col overflow-hidden rounded-lg border-2 text-left transition-colors ${
                 isSelected ? "border-indigo-600 ring-1 ring-indigo-600" : "border-zinc-200 hover:border-indigo-300"
               }`}
@@ -115,7 +111,10 @@ export default function ChooseTemplatePage() {
               />
               <div className="flex items-center justify-between px-3 py-2">
                 <span className="text-sm font-medium text-zinc-900">{template.name}</span>
-                {isSelected ? <span className="text-xs text-indigo-600">Selected</span> : null}
+                <span className="flex items-center gap-2">
+                  <AtsBadge templateId={template.id} />
+                  {isSelected ? <span className="text-xs text-indigo-600">Selected</span> : null}
+                </span>
               </div>
             </button>
           );
@@ -138,6 +137,7 @@ export default function ChooseTemplatePage() {
           Choose this template
         </button>
       </div>
-    </div>
+    </main>
+    </>
   );
 }

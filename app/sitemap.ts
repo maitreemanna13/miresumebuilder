@@ -1,18 +1,26 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://www.miresumebuilder.com";
+import { SITE_URL } from "@/lib/site";
+import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const page = (
+    path: string,
+    priority: number,
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "monthly"
+  ) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority });
+
   return [
-    { url: SITE_URL, lastModified: now, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE_URL}/upload`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    {
-      url: `${SITE_URL}/choose-template`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    { url: `${SITE_URL}/login`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    page("", 1),
+    page("/resume-checker", 0.9),
+    page("/choose-template", 0.8),
+    page("/upload", 0.8),
+    page("/pricing", 0.7),
+    page("/resume-examples", 0.8, "weekly"),
+    ...RESUME_EXAMPLES.map((e) => page(`/resume-examples/${e.slug}`, 0.7)),
+    page("/contact", 0.3, "yearly"),
+    page("/privacy", 0.2, "yearly"),
+    page("/terms", 0.2, "yearly"),
+    page("/refund-policy", 0.2, "yearly"),
   ];
 }

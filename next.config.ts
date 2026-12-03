@@ -13,6 +13,29 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/export/pdf": ["./public/fonts/**/*"],
   },
+  poweredByHeader: false,
+  // Baseline security headers. A strict Content-Security-Policy is left out
+  // deliberately: GoatCounter, Razorpay Checkout, the pdf.js worker and
+  // inline JSON-LD would all need allow-listing, and a wrong CSP silently
+  // breaks payments or previews — add one only with end-to-end testing.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\")" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
