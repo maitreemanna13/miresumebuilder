@@ -106,3 +106,14 @@ export const LAYOUT_LABELS: Record<Layout, string> = {
   "single-column": "Single column",
   "two-column": "Two column",
 };
+
+/**
+ * The closest ATS-safe alternative to `currentId`: same visual style when
+ * possible, falling back to Classic.
+ */
+export function suggestAtsSafeTemplate(currentId: string): string {
+  if (isAtsSafe(currentId)) return currentId;
+  const style = getTemplateMeta(currentId).style;
+  const safe = Object.keys(TEMPLATE_CATALOG).filter(isAtsSafe);
+  return safe.find((id) => TEMPLATE_CATALOG[id].style === style) ?? "classic";
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PENDING_AI_INSTRUCTION_KEY } from "@/components/ats/AtsReportView";
 import { useResumeStore } from "@/store/resumeStore";
 import { useAIPanelStore } from "@/store/aiPanelStore";
 import { applyRefineUpdates } from "@/lib/ai/refine";
@@ -51,6 +52,23 @@ export function AIPanel() {
       setCreditsVersion((v) => v + 1);
     }
   }
+
+  // An "AI fix" clicked in the ATS report arrives here as a pending
+  // instruction and runs once. It's removed from storage *before* sending,
+  // so a remount (or React's dev double-effect) can't spend a second credit.
+  const ranPending = useRef(false);
+  useEffect(() => {
+    if (!hasHydrated || ranPending.current) return;
+    const pending = sessionStorage.getItem(PENDING_AI_INSTRUCTION_KEY);
+    if (!pending) return;
+    ranPending.current = true;
+    sessionStorage.removeItem(PENDING_AI_INSTRUCTION_KEY);
+    // Next tick, so the request starts outside the effect body. Not
+    // cancelled on cleanup: the ref already guarantees it runs exactly once.
+    setTimeout(() => void submitTurn(pending), 0);
+    // submitTurn is recreated each render; we only want this on hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasHydrated]);
 
   function handleSubmit() {
     const trimmed = instruction.trim();
