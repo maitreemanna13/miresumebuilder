@@ -115,7 +115,7 @@ export function ContactForm() {
         </p>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
         <Field label="Full name">
           <Input value={contact.fullName} onChange={(e) => update("fullName", e.target.value)} />
         </Field>

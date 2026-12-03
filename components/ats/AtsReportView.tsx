@@ -1,5 +1,6 @@
 "use client";
 
+import { resumeForOutput } from "@/lib/schema/resume";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -114,7 +115,7 @@ export function AtsReportView({ inBuilder = false }: { inBuilder?: boolean }) {
 
   const report = useMemo(() => {
     const meta = getTemplateMeta(templateId);
-    return checkResume(resume, {
+    return checkResume(resumeForOutput(resume), {
       templateName: getTemplate(templateId).name,
       layout: meta.layout,
       photo: meta.photo,

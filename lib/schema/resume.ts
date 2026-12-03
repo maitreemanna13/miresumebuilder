@@ -83,6 +83,27 @@ export const SkillGroupSchema = z.object({
   items: z.array(z.string().max(40)).max(30).default([]),
 });
 
+export const LanguageEntrySchema = z.object({
+  id: z.string(),
+  name: z.string().max(60),
+  proficiency: z.string().max(40).optional(),
+});
+
+// One free-form section with a title the user chooses (Volunteering,
+// Publications, Interests…). Items follow the same shape as awards.
+export const CustomItemSchema = z.object({
+  id: z.string(),
+  title: z.string().max(160),
+  subtitle: z.string().max(160).optional(),
+  date: z.string().max(40).optional(),
+  bullets: z.array(z.string().max(300)).max(8).default([]),
+});
+
+export const CustomSectionSchema = z.object({
+  title: z.string().max(60).default(""),
+  items: z.array(CustomItemSchema).max(20).default([]),
+});
+
 export const SECTION_IDS = [
   "summary",
   "experience",
@@ -91,6 +112,8 @@ export const SECTION_IDS = [
   "projects",
   "certifications",
   "awards",
+  "languages",
+  "custom",
 ] as const;
 
 export const SectionIdSchema = z.enum(SECTION_IDS);
@@ -106,7 +129,12 @@ export const ResumeSchema = z.object({
   projects: z.array(ProjectEntrySchema).default([]),
   certifications: z.array(CertificationEntrySchema).default([]),
   awards: z.array(AwardEntrySchema).default([]),
+  languages: z.array(LanguageEntrySchema).max(15).default([]),
+  customSection: CustomSectionSchema.default({ title: "", items: [] }),
   sectionOrder: z.array(SectionIdSchema).default([...SECTION_IDS]),
+  // Sections the user switched off. Their content is kept (so switching
+  // back on restores it) but nothing renders, exports or is ATS-checked.
+  hiddenSections: z.array(SectionIdSchema).default([]),
 });
 
 export type Resume = z.infer<typeof ResumeSchema>;
@@ -118,6 +146,8 @@ export type ProjectEntry = z.infer<typeof ProjectEntrySchema>;
 export type CertificationEntry = z.infer<typeof CertificationEntrySchema>;
 export type AwardEntry = z.infer<typeof AwardEntrySchema>;
 export type SkillGroup = z.infer<typeof SkillGroupSchema>;
+export type LanguageEntry = z.infer<typeof LanguageEntrySchema>;
+export type CustomItem = z.infer<typeof CustomItemSchema>;
 
 export const EMPTY_RESUME: Resume = {
   schemaVersion: 1,
@@ -129,8 +159,51 @@ export const EMPTY_RESUME: Resume = {
   projects: [],
   certifications: [],
   awards: [],
+  languages: [],
+  customSection: { title: "", items: [] },
   sectionOrder: [...SECTION_IDS],
+  hiddenSections: [],
 };
+
+/**
+ * Brings a resume from any older saved shape up to date: new list fields
+ * default to empty, and section ids added since it was saved are appended
+ * to its order (so they can't silently go missing).
+ */
+export function normalizeResume(resume: Resume): Resume {
+  const order = (resume.sectionOrder ?? []).filter((id) => (SECTION_IDS as readonly string[]).includes(id));
+  return {
+    ...resume,
+    languages: resume.languages ?? [],
+    customSection: resume.customSection ?? { title: "", items: [] },
+    hiddenSections: resume.hiddenSections ?? [],
+    sectionOrder: [...order, ...SECTION_IDS.filter((id) => !order.includes(id))],
+  };
+}
+
+/**
+ * The resume as templates, exports and the ATS check should see it:
+ * normalised, with hidden sections emptied and left out of the order.
+ * Stored data is never modified.
+ */
+export function resumeForOutput(input: Resume): Resume {
+  const resume = normalizeResume(input);
+  const hidden = new Set(resume.hiddenSections);
+  if (hidden.size === 0) return resume;
+  return {
+    ...resume,
+    summary: hidden.has("summary") ? "" : resume.summary,
+    experience: hidden.has("experience") ? [] : resume.experience,
+    education: hidden.has("education") ? [] : resume.education,
+    skills: hidden.has("skills") ? [] : resume.skills,
+    projects: hidden.has("projects") ? [] : resume.projects,
+    certifications: hidden.has("certifications") ? [] : resume.certifications,
+    awards: hidden.has("awards") ? [] : resume.awards,
+    languages: hidden.has("languages") ? [] : resume.languages,
+    customSection: hidden.has("custom") ? { ...resume.customSection, items: [] } : resume.customSection,
+    sectionOrder: resume.sectionOrder.filter((id) => !hidden.has(id)),
+  };
+}
 
 // "Best-effort" variant for AI extraction from an uploaded resume: every
 // field is optional so the model isn't forced to fabricate missing data.

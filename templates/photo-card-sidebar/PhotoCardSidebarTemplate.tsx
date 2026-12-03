@@ -1,4 +1,5 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
 import type { Style } from "@react-pdf/types";
 import type { Resume, SectionId } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
@@ -161,7 +162,7 @@ export const PhotoCardSidebarDocument: React.FC<{ resume: Resume; accentColor?: 
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <View style={styles.columns}>
           <View style={styles.leftColumn}>
             <View style={styles.photoCard}>
@@ -209,7 +210,7 @@ export const PhotoCardSidebarDocument: React.FC<{ resume: Resume; accentColor?: 
             ))}
           </View>
         </View>
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

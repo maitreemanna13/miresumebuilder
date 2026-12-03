@@ -4,6 +4,7 @@ import type { SectionStyleContract } from "./styleContract";
 import { BulletList } from "./BulletList";
 import { ExperienceProjects } from "./ExperienceProjects";
 import { formatDateRange } from "./formatDateRange";
+import { languagesLine, sectionTitle } from "./sectionTitles";
 
 // Imported by every template, so this runs exactly once (module caching)
 // regardless of which template renders first. Without it, react-pdf's
@@ -13,15 +14,6 @@ import { formatDateRange } from "./formatDateRange";
 // just wrapping at whole-word boundaries instead.
 Font.registerHyphenationCallback((word) => [word]);
 
-const SECTION_TITLES: Record<SectionId, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-  awards: "Awards",
-};
 
 export function sectionHasContent(section: SectionId, resume: Resume): boolean {
   switch (section) {
@@ -39,6 +31,10 @@ export function sectionHasContent(section: SectionId, resume: Resume): boolean {
       return resume.certifications.length > 0;
     case "awards":
       return resume.awards.length > 0;
+    case "languages":
+      return languagesLine(resume).length > 0;
+    case "custom":
+      return (resume.customSection?.items ?? []).some((i) => i.title.trim());
     default:
       return false;
   }
@@ -58,7 +54,7 @@ export function SectionRenderer({
 
   return (
     <View>
-      <Text style={styles.sectionTitle}>{SECTION_TITLES[section]}</Text>
+      <Text style={styles.sectionTitle}>{sectionTitle(section, resume)}</Text>
       {body}
     </View>
   );
@@ -108,8 +104,9 @@ function renderBody(section: SectionId, resume: Resume, styles: SectionStyleCont
                   <Text style={styles.itemSubtitle}>{entry.location}</Text>
                 ) : null}
               </View>
-              {/* Role-level `entry.bullets` are deliberately not printed —
-                  a role's content lives in its Project Details. */}
+              {/* Role highlights first, then any per-project details. Empty
+                  lines are skipped, so project-only roles print as before. */}
+              <BulletList bullets={entry.bullets} styles={styles} />
               <ExperienceProjects projects={entry.projects} styles={styles} />
             </View>
           ))}
@@ -227,6 +224,33 @@ function renderBody(section: SectionId, resume: Resume, styles: SectionStyleCont
               {entry.description ? (
                 <Text style={styles.paragraph}>{entry.description}</Text>
               ) : null}
+            </View>
+          ))}
+        </>
+      );
+    }
+
+    case "languages": {
+      const line = languagesLine(resume);
+      if (!line) return null;
+      return <Text style={styles.paragraph}>{line}</Text>;
+    }
+
+    case "custom": {
+      const items = (resume.customSection?.items ?? []).filter((i) => i.title.trim());
+      if (items.length === 0) return null;
+      return (
+        <>
+          {items.map((item) => (
+            <View key={item.id} style={styles.itemBlock}>
+              <View wrap={false}>
+                <View style={styles.itemHeaderRow}>
+                  <Text style={styles.itemTitle}>{item.title}</Text>
+                  <Text style={styles.itemMeta}>{item.date ?? ""}</Text>
+                </View>
+                {item.subtitle ? <Text style={styles.itemSubtitle}>{item.subtitle}</Text> : null}
+              </View>
+              <BulletList bullets={item.bullets} styles={styles} />
             </View>
           ))}
         </>

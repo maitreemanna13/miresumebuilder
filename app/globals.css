@@ -1,64 +1,270 @@
 @import "tailwindcss";
 
+/*
+ * Rose Editorial design system — the single source of truth for colour,
+ * type, radius and motion. Change values here, not in components.
+ *
+ * Two layers of tokens:
+ *  1. Semantic tokens (--page, --surface, --ink, --plum …) used by new
+ *     components via Tailwind classes such as bg-page, text-ink, bg-plum.
+ *  2. The legacy `zinc` (neutral) and `indigo` (brand) scales, remapped
+ *     onto the same palette. Older screens written with zinc/indigo
+ *     classes therefore pick up both themes without being rewritten.
+ *
+ * Resume documents are NOT styled by any of this: previews are rendered
+ * from the PDF onto <canvas>, so they keep their real document colours in
+ * light and dark mode.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Semantic — light */
+  --page: #fff9fb;
+  --surface: #ffffff;
+  --surface-2: #fbf4f7;
+  --hero: #fbeef4;
+  --hover: #f5e5ee;
+  --line: #eadde5;
+  --ink: #30232d;
+  --muted: #796875;
+  --plum: #702d55;
+  --plum-hover: #5c2446;
+  --rose: #c77d9b;
+  --blush: #f5dce6;
+  --accent-ink: #702d55; /* accent text on page/surface */
+  --on-plum: #ffffff;
+  --ring: #a45380;
+  --shadow-color: 48 35 45;
+
+  /* Neutral scale (rose-tinted greys) — light */
+  --n-50: #fbf4f7;
+  --n-100: #f5e5ee;
+  --n-200: #eadde5;
+  --n-300: #dccad5;
+  --n-400: #8a7682;
+  --n-500: #796875;
+  --n-600: #665561;
+  --n-700: #4c3d48;
+  --n-800: #3b2e38;
+  --n-900: #30232d;
+  --n-950: #1f161d;
+
+  /* Brand scale (plum) — light. 600 is the primary. */
+  --b-50: #fbeef4;
+  --b-100: #f5dce6;
+  --b-200: #ecc4d5;
+  --b-300: #dda2bc;
+  --b-400: #c77d9b;
+  --b-500: #a45380;
+  --b-600: #702d55;
+  --b-700: #5c2446;
+  --b-800: #4a1c38;
+  --b-900: #3a162c;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --page: #19151d;
+  --surface: #241e29;
+  --surface-2: #1f1a24;
+  --hero: #291e2d;
+  --hover: #332535;
+  --line: #403442;
+  --ink: #f8edf4;
+  --muted: #bdaebc;
+  --plum: #a45380;
+  --plum-hover: #8e4470;
+  --rose: #e2a0c2;
+  --blush: #332535;
+  --accent-ink: #e2a0c2;
+  --on-plum: #ffffff;
+  --ring: #e2a0c2;
+  --shadow-color: 0 0 0;
+
+  --n-50: #1f1a24;
+  --n-100: #2c2431;
+  --n-200: #403442;
+  --n-300: #514353;
+  --n-400: #9a8b99;
+  --n-500: #ad9fac;
+  --n-600: #bdaebc;
+  --n-700: #d7cad3;
+  --n-800: #eadfe6;
+  --n-900: #f8edf4;
+  --n-950: #fff7fb;
+
+  --b-50: #2e2232;
+  --b-100: #3a2a3e;
+  --b-200: #4e3552;
+  --b-300: #7a4a6c;
+  --b-400: #c47b9f;
+  --b-500: #d08cae;
+  --b-600: #a45380;
+  --b-700: #8e4470;
+  --b-800: #e2a0c2;
+  --b-900: #f0c7db;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hero: var(--hero);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-plum: var(--plum);
+  --color-plum-hover: var(--plum-hover);
+  --color-rose: var(--rose);
+  --color-blush: var(--blush);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-plum: var(--on-plum);
+
+  --color-zinc-50: var(--n-50);
+  --color-zinc-100: var(--n-100);
+  --color-zinc-200: var(--n-200);
+  --color-zinc-300: var(--n-300);
+  --color-zinc-400: var(--n-400);
+  --color-zinc-500: var(--n-500);
+  --color-zinc-600: var(--n-600);
+  --color-zinc-700: var(--n-700);
+  --color-zinc-800: var(--n-800);
+  --color-zinc-900: var(--n-900);
+  --color-zinc-950: var(--n-950);
+
+  --color-indigo-50: var(--b-50);
+  --color-indigo-100: var(--b-100);
+  --color-indigo-200: var(--b-200);
+  --color-indigo-300: var(--b-300);
+  --color-indigo-400: var(--b-400);
+  --color-indigo-500: var(--b-500);
+  --color-indigo-600: var(--b-600);
+  --color-indigo-700: var(--b-700);
+  --color-indigo-800: var(--b-800);
+  --color-indigo-900: var(--b-900);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  /* Buttons 8–10px, cards 12–16px. */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / 0.06);
+  --shadow: 0 1px 3px 0 rgb(var(--shadow-color) / 0.08), 0 1px 2px -1px rgb(var(--shadow-color) / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(var(--shadow-color) / 0.1);
+  --shadow-lg: 0 12px 32px -8px rgb(var(--shadow-color) / 0.16);
+
+  --default-transition-duration: 200ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--page);
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  @media (min-width: 640px) {
+    body {
+      font-size: 16px;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--blush);
+    color: var(--ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Dark-mode corrections for legacy classes whose literal colour can't come
+ * from a token: white surfaces, brand-coloured text (which needs a lighter
+ * shade on dark backgrounds than the button fill), and pale status tints.
+ */
+@layer utilities {
+  .dark .bg-white,
+  .dark .focus\:bg-white:focus,
+  .dark .hover\:bg-white:hover {
+    background-color: var(--surface);
+  }
+  .dark .bg-white\/90 {
+    background-color: rgb(25 21 29 / 0.9);
+  }
+  .dark .text-indigo-600,
+  .dark .text-indigo-700,
+  .dark .hover\:text-indigo-700:hover,
+  .dark .text-indigo-800 {
+    color: var(--accent-ink);
+  }
+  .dark .bg-red-50,
+  .dark .hover\:bg-red-50:hover,
+  .dark .bg-red-100 {
+    background-color: rgb(248 113 113 / 0.12);
+  }
+  .dark .bg-emerald-50,
+  .dark .bg-emerald-100 {
+    background-color: rgb(52 211 153 / 0.12);
+  }
+  .dark .bg-amber-50,
+  .dark .bg-amber-100 {
+    background-color: rgb(251 191 36 / 0.12);
+  }
+  .dark .text-red-600,
+  .dark .text-red-700,
+  .dark .text-red-800,
+  .dark .hover\:text-red-700:hover {
+    color: #fca5a5;
+  }
+  .dark .text-emerald-600,
+  .dark .text-emerald-700,
+  .dark .text-emerald-800,
+  .dark .text-emerald-900 {
+    color: #6ee7b7;
+  }
+  .dark .text-amber-600,
+  .dark .text-amber-700,
+  .dark .text-amber-800 {
+    color: #fcd34d;
+  }
+  .dark .border-red-200,
+  .dark .hover\:border-red-200:hover,
+  .dark .border-emerald-200,
+  .dark .ring-emerald-200 {
+    border-color: var(--line);
+    --tw-ring-color: var(--line);
+  }
 }
 
-/* Slow-drifting blurred blobs behind the landing page hero. */
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate(-6%, -8%) scale(1);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  50% {
-    transform: translate(8%, 6%) scale(1.15);
-  }
-}
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate(6%, 8%) scale(1);
-  }
-  50% {
-    transform: translate(-8%, -4%) scale(1.1);
-  }
-}
-@keyframes drift-c {
-  0%,
-  100% {
-    transform: translate(0%, 4%) scale(1);
-  }
-  50% {
-    transform: translate(-10%, -6%) scale(1.08);
-  }
-}
-.animate-drift-a {
-  animation: drift-a 20s ease-in-out infinite;
-}
-.animate-drift-b {
-  animation: drift-b 24s ease-in-out infinite;
-}
-.animate-drift-c {
-  animation: drift-c 28s ease-in-out infinite;
 }

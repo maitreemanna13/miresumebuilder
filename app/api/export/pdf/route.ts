@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { auth } from "@/auth";
-import { ResumeSchema } from "@/lib/schema/resume";
+import { ResumeSchema, resumeForOutput } from "@/lib/schema/resume";
 import { getTemplate } from "@/templates/registry";
+import { DEFAULT_PAPER_SIZE, isPaperSize, withPaperSize } from "@/templates/shared/ResumePage";
 import { resumeFileName } from "@/lib/export/fileName";
 import { trackDownload } from "@/lib/db/trackDownload";
 
@@ -24,8 +25,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { resume: resumeInput, templateId, accentColor } =
-    (body as { resume?: unknown; templateId?: unknown; accentColor?: unknown } | null) ?? {};
+  const { resume: resumeInput, templateId, accentColor, paperSize } =
+    (body as { resume?: unknown; templateId?: unknown; accentColor?: unknown; paperSize?: unknown } | null) ?? {};
 
   const parsed = ResumeSchema.safeParse(resumeInput);
   if (!parsed.success) {
@@ -37,13 +38,13 @@ export async function POST(request: NextRequest) {
   // rather than react-pdf's own `DocumentProps`, even though it always
   // renders a real react-pdf <Document> internally — cast at the boundary.
   const element = createElement(Document, {
-    resume: parsed.data,
+    resume: resumeForOutput(parsed.data),
     accentColor: typeof accentColor === "string" ? accentColor : undefined,
   }) as unknown as Parameters<typeof renderToBuffer>[0];
 
   let buffer: Buffer;
   try {
-    buffer = await renderToBuffer(element);
+    buffer = await withPaperSize(isPaperSize(paperSize) ? paperSize : DEFAULT_PAPER_SIZE, () => renderToBuffer(element));
   } catch {
     return NextResponse.json({ error: "Failed to render PDF" }, { status: 500 });
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { resumeForOutput } from "@/lib/schema/resume";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
@@ -25,7 +26,7 @@ export function JobMatchView({ onTailor }: { onTailor?: (jobDescription: string)
 
   function run() {
     if (!jd.trim()) return;
-    const match = matchJobDescription(resumeToText(resume), jd);
+    const match = matchJobDescription(resumeToText(resumeForOutput(resume)), jd);
     setResult(match);
     track("jd_match_run", { bucket: Math.floor(match.score / 20) * 20, keywords: match.keywords.length });
   }

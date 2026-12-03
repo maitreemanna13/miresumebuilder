@@ -58,7 +58,7 @@ export default function RefundPolicyPage() {
       </section>
 
       <section>
-        <h2>5. Cancellation</h2>
+        <h2 id="cancellation">5. Cancellation</h2>
         <p>
           30-day passes don&apos;t auto-renew, so there&apos;s nothing to cancel — a pass simply ends
           after 30 days. Credit packs never expire.

@@ -1,4 +1,6 @@
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { ResumePage } from "../shared/ResumePage";
+import { sectionTitle } from "../shared/sectionTitles";
 import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { renderSectionBody, sectionHasContent } from "../shared/SectionRenderer";
@@ -59,15 +61,6 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
   };
 }
 
-const SECTION_TITLES: Record<string, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  education: "Education",
-  skills: "Skills",
-  projects: "Projects",
-  certifications: "Certifications",
-};
-
 export const ContactStripDocument: React.FC<{ resume: Resume; accentColor?: string }> = ({
   resume,
   accentColor,
@@ -85,7 +78,7 @@ export const ContactStripDocument: React.FC<{ resume: Resume; accentColor?: stri
 
   return (
     <Document>
-      <Page size="LETTER" style={styles.page}>
+      <ResumePage style={styles.page}>
         <Text style={styles.name}>{contact.fullName || "Your Name"}</Text>
         {contact.headline ? <Text style={styles.headline}>{contact.headline}</Text> : null}
         {contactItems.length > 0 ? (
@@ -102,13 +95,13 @@ export const ContactStripDocument: React.FC<{ resume: Resume; accentColor?: stri
           .filter((section) => sectionHasContent(section, resume))
           .map((section) => (
             <View key={section} style={{ marginTop: 13 }}>
-              <Text style={styles.sectionTitleText}>{SECTION_TITLES[section]}</Text>
+              <Text style={styles.sectionTitleText}>{sectionTitle(section, resume)}</Text>
               <View style={styles.doubleRuleOuter} />
               <View style={styles.doubleRuleInner} />
               <View style={{ marginTop: 6 }}>{renderSectionBody(section, resume, styles)}</View>
             </View>
           ))}
-      </Page>
+      </ResumePage>
     </Document>
   );
 };

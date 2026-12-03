@@ -1,6 +1,7 @@
 import { pdf } from "@react-pdf/renderer";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import type { ReactElement } from "react";
+import { DEFAULT_PAPER_SIZE, withPaperSize, type PaperSize } from "@/templates/shared/ResumePage";
 
 // Module-level, not per-call — GlobalWorkerOptions is a shared singleton
 // across every pdf.js caller on the page (live preview, template
@@ -19,13 +20,14 @@ function ensureWorker() {
 export async function renderPdfToCanvases(
   element: ReactElement,
   container: HTMLElement,
-  options: { maxPages?: number; scale?: number; canvasClassName?: string } = {}
+  options: { maxPages?: number; scale?: number; canvasClassName?: string; paperSize?: PaperSize } = {}
 ): Promise<void> {
   ensureWorker();
   // react-pdf's `pdf()` is typed against its own `DocumentProps`, even
   // though any of our templates' <Document> trees satisfy it at runtime —
   // cast at this boundary, same as the export API routes do.
-  const blob = await pdf(element as Parameters<typeof pdf>[0]).toBlob();
+  const instance = withPaperSize(options.paperSize ?? DEFAULT_PAPER_SIZE, () => pdf(element as Parameters<typeof pdf>[0]));
+  const blob = await instance.toBlob();
   const arrayBuffer = await blob.arrayBuffer();
   const pdfDoc = await getDocument({ data: arrayBuffer }).promise;
 

@@ -39,7 +39,7 @@ export function CertificationsForm() {
       }
       onReorder={(items) => updateResume((draft) => ({ ...draft, certifications: items }))}
       renderItem={(entry) => (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
           <Field label="Name">
             <Input
               value={entry.name}

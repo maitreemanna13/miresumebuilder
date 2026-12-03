@@ -435,6 +435,9 @@ export function exampleToResume(e: ResumeExample): Resume {
     projects: [],
     certifications: [],
     awards: [],
-    sectionOrder: [...SECTION_IDS],
+    languages: [],
+  customSection: { title: "", items: [] },
+  sectionOrder: [...SECTION_IDS],
+  hiddenSections: [],
   };
 }

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { ResumeSchema } from "@/lib/schema/resume";
+import { ResumeSchema, resumeForOutput } from "@/lib/schema/resume";
 import { buildResumeDocx } from "@/lib/docx/buildDocx";
+import { DEFAULT_PAPER_SIZE, isPaperSize } from "@/lib/paperSize";
 import { resumeFileName } from "@/lib/export/fileName";
 import { trackDownload } from "@/lib/db/trackDownload";
 
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { resume: resumeInput } = (body as { resume?: unknown } | null) ?? {};
+  const { resume: resumeInput, paperSize } = (body as { resume?: unknown; paperSize?: unknown } | null) ?? {};
 
   const parsed = ResumeSchema.safeParse(resumeInput);
   if (!parsed.success) {
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
 
   let buffer: Buffer;
   try {
-    buffer = await buildResumeDocx(parsed.data);
+    buffer = await buildResumeDocx(resumeForOutput(parsed.data), isPaperSize(paperSize) ? paperSize : DEFAULT_PAPER_SIZE);
   } catch {
     return NextResponse.json({ error: "Failed to build DOCX" }, { status: 500 });
   }

@@ -24,6 +24,7 @@ export type FunnelEvent =
   | "tailor_handoff"
   // AI
   | "ai_request"
+  | "ai_quick_action"
   | "ai_accepted"
   | "ai_limit_reached"
   // Export (activation)

@@ -1,5 +1,6 @@
 import { View, Text } from "@react-pdf/renderer";
 import type { SectionStyleContract } from "./styleContract";
+import { cleanBullet } from "./sectionTitles";
 
 export function BulletList({
   bullets,
@@ -10,7 +11,7 @@ export function BulletList({
 }) {
   // Blank lines (an emptied textarea, a trailing newline) would otherwise
   // print as a lone bullet dot with no text.
-  const visible = bullets.filter((bullet) => bullet.trim());
+  const visible = bullets.map(cleanBullet).filter(Boolean);
   if (visible.length === 0) return null;
   return (
     <>
