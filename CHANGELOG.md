@@ -2,6 +2,23 @@
 
 ## Unreleased — `feature/seo-content`
 
+### Phase 4 (part 2): resume examples
+- **28 resume examples** (10 existing, 18 new): Python, Java and full stack developers, DevOps
+  engineer, AWS solutions architect, engineering manager, data engineer, senior data engineer,
+  data architect, Databricks engineer, data scientist, business analyst, project manager,
+  financial analyst, MBA fresher, engineering fresher, career change, and returning after a
+  career break. Existing URLs are unchanged.
+- **Every example page** now has: a full sample resume with a fictional person (earlier role,
+  projects and certifications where they fit), role-specific advice, two or three summary
+  examples, weak-versus-strong bullet examples, common mistakes, keywords, recommended
+  templates, quick tips, related examples and links to the matching help pages.
+- **Examples index** grouped into eight categories, with ItemList structured data.
+- Content lives in `lib/content/examples/`. A check confirms unique titles and descriptions,
+  no sentences shared between pages, valid related links and templates, and that every
+  example loads into the editor and prints in its recommended templates within two pages.
+- "Start from this example" now receives a ready-made draft from the server, so the example
+  content isn't shipped to the browser as JavaScript.
+
 ### Phase 4 (part 1): technical SEO and landing pages
 - **Fix: wrong canonical URLs.** The root layout's `canonical: "/"` was inherited by every page
   that didn't set its own, so `/choose-template`, `/upload`, `/build` and `/login` all told
