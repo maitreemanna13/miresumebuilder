@@ -1,6 +1,37 @@
 # Changelog
 
-## Unreleased — `feature/seo-content`
+## Unreleased — `feature/perf-analytics`
+
+### Phase 4 (part 4): performance and analytics
+Lab figures: mobile emulation, 4× CPU slowdown, slow-4G network, local production build.
+
+- **The PDF engine no longer loads on pages that don't draw a resume.** The ATS checker
+  imported the template registry (all 41 templates plus react-pdf, about 1.5 MB of
+  JavaScript) only to look up a template's display name. Links to the editor also made Next
+  prefetch the editor's code as soon as they came into view. Fixes:
+  - Template names and the template list now come from `templates/names.ts`, which has no
+    PDF code. The gallery's thumbnails load the registry only when they're about to render.
+  - Links to `/build` use the new `IntentLink`, which prefetches on hover, focus or touch
+    instead of whenever the link is visible.
+  - Results: the ATS and keyword checkers dropped from about 806 KB to 260 KB of JS, and
+    the example page from about 764 KB to 278 KB (TBT about 600 ms → 150 ms).
+- **Homepage previews load later.** They're still real PDF renders, but the PDF code is now
+  fetched only when a preview is within a screen of view and the browser is idle, not during
+  hydration. The homepage also used to load two identical copies of react-pdf; it now loads one.
+- **Layout shift fixed** on `/resume-templates` (CLS 0.41 → 0) and `/ats-resume-checker`
+  (0.21 → 0.002). Both showed a one-line "Loading…" until the browser read the URL and the
+  saved resume, then pushed the rest of the page down. Now:
+  - The server renders the real layout: the gallery grid with names and filters, and the
+    checker's tabs with its "add your resume" box.
+  - Only the thumbnails wait for the saved resume.
+  - Search engines now also see the template list in the HTML.
+  - Preview placeholders use Letter proportions, which the previews render at.
+- **Analytics** (GoatCounter, unchanged otherwise):
+  - Clicks on the guide pages' main button are counted (`cta_click`, `guide_<slug>`).
+  - A failed upload now reports only the HTTP status, never an error message.
+  - Every event was audited; none carries resume content, file names or personal details.
+
+## Merged in #6 — `feature/seo-content`
 
 ### Phase 4 (part 3): career guides
 - **10 career guides** at `/career-guides`: ATS-friendly resumes, tailoring to a job

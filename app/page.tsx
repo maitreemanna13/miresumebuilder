@@ -392,6 +392,7 @@ export default function LandingPage() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <TrackedLink
                   href="/build"
+                  prefetchOnIntent
                   event={{ name: "cta_click", props: { cta: "hero_create" } }}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-plum px-6 py-3.5 font-display text-sm font-semibold text-on-plum shadow-sm transition-colors hover:bg-plum-hover"
                 >
@@ -431,6 +432,7 @@ export default function LandingPage() {
               <TrackedLink
                 key={j.id}
                 href={j.href}
+                prefetchOnIntent={j.href.startsWith("/build")}
                 event={{ name: "journey_start", props: { journey: j.id } }}
                 className="group flex flex-col bg-surface p-6 transition-colors hover:bg-hover"
               >
@@ -653,6 +655,7 @@ export default function LandingPage() {
             <p className="mt-3 text-on-plum/80">Free to build, check and download.</p>
             <TrackedLink
               href="/build"
+              prefetchOnIntent
               event={{ name: "cta_click", props: { cta: "footer_create" } }}
               className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#fff] px-6 py-3.5 font-display text-sm font-semibold text-[#702d55] transition-colors hover:bg-[#fbeef4]"
             >

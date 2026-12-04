@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { TrackedLink } from "@/components/site/TrackedLink";
 import { GUIDES, getGuide, readingMinutes, sectionId, type GuideBlock } from "@/lib/content/guides";
 import { getResumeExample } from "@/lib/content/resumeExamples";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
@@ -171,12 +172,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
             <div className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-plum p-7 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-serif text-xl italic text-on-plum">{BRAND_LINE}</p>
-              <Link
+              <TrackedLink
                 href={guide.cta.href}
+                prefetchOnIntent={guide.cta.href.startsWith("/build")}
+                event={{ name: "cta_click", props: { cta: `guide_${guide.slug}` } }}
                 className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#fff] px-5 py-3 font-display text-sm font-semibold text-[#702d55] hover:bg-[#fbeff3]"
               >
                 {guide.cta.label} <ArrowRight aria-hidden className="h-4 w-4" />
-              </Link>
+              </TrackedLink>
             </div>
           </article>
 

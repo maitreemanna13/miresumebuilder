@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { ResumeCheckerClient } from "./ResumeCheckerClient";
+import { ResumeCheckerClient, ResumeCheckerFallback } from "./ResumeCheckerClient";
 
 export const metadata: Metadata = pageMetadata({
   title: "Free ATS Resume Checker & Job Keyword Match",
@@ -45,7 +45,7 @@ export default function ResumeCheckerPage() {
             issue. Then paste a job post to see which keywords you&apos;re missing.
           </p>
         </div>
-        <Suspense fallback={<p className="text-center text-sm text-zinc-500">Loading…</p>}>
+        <Suspense fallback={<ResumeCheckerFallback />}>
           <ResumeCheckerClient />
         </Suspense>
 

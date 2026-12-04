@@ -2,11 +2,11 @@
 
 import { resumeForOutput } from "@/lib/schema/resume";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { IntentLink } from "@/components/site/IntentLink";
 import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { checkResume, type AtsCheck, type CheckStatus } from "@/lib/ats/checkResume";
-import { getTemplate } from "@/templates/registry";
+import { templateName } from "@/templates/names";
 import { getTemplateMeta, suggestAtsSafeTemplate } from "@/templates/catalog";
 import {
   combinedAiInstruction,
@@ -116,7 +116,7 @@ export function AtsReportView({ inBuilder = false }: { inBuilder?: boolean }) {
   const report = useMemo(() => {
     const meta = getTemplateMeta(templateId);
     return checkResume(resumeForOutput(resume), {
-      templateName: getTemplate(templateId).name,
+      templateName: templateName(templateId),
       layout: meta.layout,
       photo: meta.photo,
     });
@@ -152,7 +152,7 @@ export function AtsReportView({ inBuilder = false }: { inBuilder?: boolean }) {
       const next = suggestAtsSafeTemplate(templateId);
       setSelectedTemplateId(next);
       setApplied({
-        message: `Switched to ${getTemplate(next).name}, an ATS-safe template. Your content is unchanged.`,
+        message: `Switched to ${templateName(next)}, an ATS-safe template. Your content is unchanged.`,
         undo: () => setSelectedTemplateId(previous),
       });
       return;
@@ -233,12 +233,12 @@ export function AtsReportView({ inBuilder = false }: { inBuilder?: boolean }) {
             </button>
           ) : null}
           {!inBuilder ? (
-            <Link
+            <IntentLink
               href="/build"
               className="mt-4 inline-block rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-700 hover:border-indigo-400"
             >
               Open the editor
-            </Link>
+            </IntentLink>
           ) : null}
         </div>
       </div>

@@ -10,7 +10,6 @@ import {
   type Level,
   type Profession,
 } from "@/templates/catalog";
-import type { ResumeTemplate } from "@/templates/types";
 
 export interface TemplateFilterState {
   profession: Profession | "all";
@@ -28,7 +27,7 @@ export const DEFAULT_TEMPLATE_FILTERS: TemplateFilterState = {
   atsSafeOnly: false,
 };
 
-export function filterTemplates(templates: ResumeTemplate[], f: TemplateFilterState): ResumeTemplate[] {
+export function filterTemplates<T extends { id: string }>(templates: T[], f: TemplateFilterState): T[] {
   return templates.filter((t) => {
     const m = getTemplateMeta(t.id);
     if (f.profession !== "all" && !m.professions.includes(f.profession)) return false;

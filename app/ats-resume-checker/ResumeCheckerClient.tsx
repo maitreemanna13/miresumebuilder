@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { IntentLink } from "@/components/site/IntentLink";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { AtsReportView } from "@/components/ats/AtsReportView";
@@ -19,18 +19,28 @@ function isEmptyResume(r: Resume): boolean {
 /** `jobOnly` is the keyword checker page: the job match without the tab switch. */
 export function ResumeCheckerClient({ jobOnly = false }: { jobOnly?: boolean }) {
   const params = useSearchParams();
+  return <Checker jobOnly={jobOnly} tab={jobOnly || params.get("tab") === "job" ? "job" : "ats"} />;
+}
+
+/**
+ * Server-rendered stand-in while the query string is read on the client, with
+ * the default tab, so the HTML already has the page's shape and nothing below
+ * it moves when the real one mounts.
+ */
+export function ResumeCheckerFallback({ jobOnly = false }: { jobOnly?: boolean }) {
+  return <Checker jobOnly={jobOnly} tab={jobOnly ? "job" : "ats"} />;
+}
+
+function Checker({ jobOnly, tab }: { jobOnly: boolean; tab: Tab }) {
   const router = useRouter();
-  const tab: Tab = jobOnly || params.get("tab") === "job" ? "job" : "ats";
   const hasHydrated = useResumeStore((s) => s.hasHydrated);
   const resume = useResumeStore((s) => s.resume);
   const replaceResume = useResumeStore((s) => s.replaceResume);
   const [showUpload, setShowUpload] = useState(false);
 
-  if (!hasHydrated) {
-    return <p className="py-16 text-center text-sm text-zinc-500">Loading…</p>;
-  }
-
-  const empty = isEmptyResume(resume);
+  // Until the saved resume is read from this browser, hold the space of the
+  // "add your resume" box (what a first visit shows) without showing it.
+  const empty = !hasHydrated || isEmptyResume(resume);
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,7 +69,11 @@ export function ResumeCheckerClient({ jobOnly = false }: { jobOnly?: boolean }) 
       )}
 
       {empty ? (
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center">
+        <div
+          aria-hidden={!hasHydrated || undefined}
+          inert={!hasHydrated || undefined}
+          className={`mx-auto flex max-w-xl flex-col items-center gap-4 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center ${hasHydrated ? "" : "invisible"}`}
+        >
           <p className="text-base font-semibold text-zinc-900">First, add your resume</p>
           <p className="text-sm text-zinc-600">
             Upload your current PDF or Word resume (uses 2 free AI credits to read it), or build one
@@ -73,12 +87,12 @@ export function ResumeCheckerClient({ jobOnly = false }: { jobOnly?: boolean }) 
             >
               Upload my resume
             </button>
-            <Link
+            <IntentLink
               href="/build"
               className="rounded-md border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:border-indigo-400"
             >
               Build one now
-            </Link>
+            </IntentLink>
           </div>
           <button
             type="button"

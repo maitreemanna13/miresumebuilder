@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, X } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
-import { TEMPLATES, getTemplate } from "@/templates/registry";
+import { TEMPLATE_LIST, TEMPLATE_NAMES } from "@/templates/names";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
 import {
   LAYOUT_LABELS,
@@ -30,20 +30,18 @@ import { SAMPLE_RESUME } from "@/lib/sampleResume";
 // pdf.js (used inside TemplateThumbnail) touches browser-only globals at
 // module-evaluation time, so it must never be evaluated during SSR — same
 // reason the builder's live preview is dynamically imported this way.
+function ThumbnailPlaceholder() {
+  return (
+    <div className="flex h-72 w-full items-center justify-center bg-zinc-100 text-xs text-zinc-400">
+      Loading…
+    </div>
+  );
+}
+
 const TemplateThumbnail = dynamic(
   () => import("@/components/builder/TemplateThumbnail").then((mod) => mod.TemplateThumbnail),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-72 w-full items-center justify-center bg-zinc-100 text-xs text-zinc-400">
-        Loading…
-      </div>
-    ),
-  }
+  { ssr: false, loading: ThumbnailPlaceholder }
 );
-
-// Rendered only after the store hydrates on the client, so reading the
-// URL in initial state never runs during SSR.
 
 function PreviewDialog({
   templateId,
@@ -59,7 +57,6 @@ function PreviewDialog({
   onUse: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const template = getTemplate(templateId);
   const meta = getTemplateMeta(templateId);
 
   // Native modal dialog: focus trap, Escape to close and inert background
@@ -80,13 +77,13 @@ function PreviewDialog({
       <div className="grid max-h-[92vh] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="overflow-y-auto bg-zinc-100 p-4 sm:p-6">
           <div className="mx-auto max-w-[520px] overflow-hidden rounded-sm shadow-md">
-            <TemplateThumbnail template={template} resume={resume} accentColor={accentColor} heightClass="h-auto" scale={2} />
+            <TemplateThumbnail templateId={templateId} resume={resume} accentColor={accentColor} heightClass="h-auto" scale={2} />
           </div>
         </div>
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="preview-title" className="text-2xl font-semibold text-ink">{template.name}</h2>
+              <h2 id="preview-title" className="text-2xl font-semibold text-ink">{TEMPLATE_NAMES[templateId]}</h2>
               <div className="mt-2"><AtsBadge templateId={templateId} /></div>
             </div>
             <button
@@ -143,6 +140,15 @@ function PreviewDialog({
  * page.tsx. ?collection= and ?preview= set its starting state, and a new
  * query string (e.g. a collection link on the same page) starts it afresh.
  */
+/**
+ * Server-rendered stand-in while the query string is read on the client: the
+ * same gallery with no collection or preview, so the page has its full content
+ * in the HTML and nothing moves when the real one mounts.
+ */
+export function TemplateGalleryFallback() {
+  return <GalleryInner initialCollection={null} initialPreview={null} />;
+}
+
 export function TemplateGallery() {
   const params = useSearchParams();
   return (
@@ -168,17 +174,13 @@ function GalleryInner({ initialCollection, initialPreview }: { initialCollection
   const [filters, setFilters] = useState(DEFAULT_TEMPLATE_FILTERS);
   const [collection, setCollection] = useState<CollectionId | null>(isCollectionId(initialCollection) ? initialCollection : null);
   const [previewId, setPreviewId] = useState<string | null>(
-    initialPreview && TEMPLATES.some((t) => t.id === initialPreview) ? initialPreview : null
+    initialPreview && initialPreview in TEMPLATE_NAMES ? initialPreview : null
   );
 
   const activeCollection = TEMPLATE_COLLECTIONS.find((c) => c.id === collection);
-  const visibleTemplates = filterTemplates(TEMPLATES, filters).filter(
+  const visibleTemplates = filterTemplates(TEMPLATE_LIST, filters).filter(
     (t) => !activeCollection || activeCollection.includes(t.id)
   );
-
-  if (!hasHydrated) {
-    return <p className="mt-8 text-sm text-muted">Loading templates…</p>;
-  }
 
   function chooseTemplate(id: string, from: string) {
     setSelectedTemplateId(id);
@@ -261,7 +263,7 @@ function GalleryInner({ initialCollection, initialPreview }: { initialCollection
         ) : (
           <div className="mt-10 grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visibleTemplates.map((template) => {
-              const isSelected = template.id === selectedTemplateId;
+              const isSelected = hasHydrated && template.id === selectedTemplateId;
               return (
                 <div
                   key={template.id}
@@ -275,11 +277,16 @@ function GalleryInner({ initialCollection, initialPreview }: { initialCollection
                     aria-label={`Preview ${template.name}`}
                     className="group relative block"
                   >
-                    <TemplateThumbnail
-                      template={template}
-                      resume={resume}
-                      accentColor={selectedAccentColor ?? undefined}
-                    />
+                    {/* Thumbnails wait for the saved resume and colour, so each renders once. */}
+                    {hasHydrated ? (
+                      <TemplateThumbnail
+                        templateId={template.id}
+                        resume={resume}
+                        accentColor={selectedAccentColor ?? undefined}
+                      />
+                    ) : (
+                      <ThumbnailPlaceholder />
+                    )}
                     <span className="absolute inset-x-0 bottom-3 mx-auto flex w-fit items-center gap-1.5 rounded-md bg-surface px-3 py-1.5 font-display text-xs font-semibold text-ink opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                       <Eye aria-hidden className="h-3.5 w-3.5" /> Preview
                     </span>
@@ -306,7 +313,7 @@ function GalleryInner({ initialCollection, initialPreview }: { initialCollection
           </div>
         )}
 
-      {previewId ? (
+      {hasHydrated && previewId ? (
         <PreviewDialog
           templateId={previewId}
           resume={resume}
