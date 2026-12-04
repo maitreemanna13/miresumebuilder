@@ -7,12 +7,21 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
-      { href: "/build", label: "Resume builder" },
+      { href: "/resume-builder", label: "Resume builder" },
       { href: "/upload", label: "Import a resume" },
-      { href: "/resume-checker", label: "ATS resume checker" },
-      { href: "/resume-checker?tab=job", label: "Match to a job" },
-      { href: "/choose-template", label: "Templates" },
+      { href: "/ats-resume-checker", label: "ATS resume checker" },
+      { href: "/resume-keyword-checker", label: "Keyword checker" },
+      { href: "/resume-templates", label: "Templates" },
       { href: "/pricing", label: "Pricing" },
+    ],
+  },
+  {
+    title: "Resume help",
+    links: [
+      { href: "/resume-for-freshers", label: "Resume for freshers" },
+      { href: "/professional-resume-builder", label: "Professional resumes" },
+      { href: "/executive-resume-builder", label: "Executive resumes" },
+      { href: "/career-guides", label: "Career guides" },
     ],
   },
   {
@@ -47,7 +56,7 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-surface-2">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,1fr)] lg:px-8">
         <div className="max-w-xs">
           <Wordmark />
           <p className="mt-2 font-serif text-lg italic text-ink">{BRAND_LINE}</p>

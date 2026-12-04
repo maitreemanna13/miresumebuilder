@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { faqJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ResumeCheckerClient } from "./ResumeCheckerClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Free ATS Resume Checker & Job Keyword Match",
   description:
     "Check your resume's ATS readiness for free with clear, explainable fixes, then match it against any job description to see which keywords you're missing.",
-  alternates: { canonical: "/resume-checker" },
-};
+  path: "/ats-resume-checker",
+});
 
 const FAQ = [
   {
@@ -30,8 +33,10 @@ export default function ResumeCheckerPage() {
   return (
     <div className="flex min-h-full flex-col bg-zinc-50">
       <SiteHeader />
+      <JsonLd data={faqJsonLd(FAQ)} />
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-        <div className="mx-auto mb-8 max-w-2xl text-center">
+        <Breadcrumbs crumbs={[{ name: "ATS resume checker", path: "/ats-resume-checker" }]} />
+        <div className="mx-auto mb-8 mt-6 max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
             Free ATS resume checker
           </h1>

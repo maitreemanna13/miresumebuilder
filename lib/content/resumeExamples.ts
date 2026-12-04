@@ -1,27 +1,24 @@
 import type { Resume } from "@/lib/schema/resume";
 import { SECTION_IDS } from "@/lib/schema/resume";
+import type { ExampleExtras, ExampleRole, ResumeExample } from "./examples/types";
+import { ORIGINAL_EXTRAS } from "./examples/originalExtras";
+import { DATA_EXAMPLES } from "./examples/data";
+import { SOFTWARE_EXAMPLES } from "./examples/software";
+import { BUSINESS_EXAMPLES } from "./examples/business";
+import { TRANSITION_EXAMPLES } from "./examples/transitions";
 
 // Content for the SEO landing pages at /resume-examples/[slug]. Each entry
 // is also loadable into the builder as a starting draft. All people, roles
 // and figures are illustrative examples — the page says so.
 
-export interface ResumeExample {
-  slug: string;
-  title: string;
-  shortTitle: string;
-  role: string;
-  metaDescription: string;
-  intro: string;
-  summary: string;
-  experience: { role: string; company: string; location: string; start: string; end?: string; bullets: string[] };
-  skills: { label: string; items: string[] }[];
-  education: { degree: string; field: string; institution: string; end: string };
-  keywords: string[];
-  tips: string[];
-  templates: string[];
-}
+export type { ResumeExample, ExampleCategory } from "./examples/types";
+export { EXAMPLE_CATEGORIES } from "./examples/types";
 
-export const RESUME_EXAMPLES: ResumeExample[] = [
+type BaseExample = Omit<ResumeExample, keyof ExampleExtras>;
+
+// The first ten examples (URLs already indexed); their newer fields are in
+// examples/originalExtras.ts.
+const ORIGINAL_EXAMPLES: BaseExample[] = [
   {
     slug: "software-engineer",
     title: "Software Engineer Resume Example",
@@ -392,8 +389,30 @@ export const RESUME_EXAMPLES: ResumeExample[] = [
   },
 ];
 
+export const RESUME_EXAMPLES: ResumeExample[] = [
+  ...ORIGINAL_EXAMPLES.map((e) => ({ ...e, ...ORIGINAL_EXTRAS[e.slug] })),
+  ...SOFTWARE_EXAMPLES,
+  ...DATA_EXAMPLES,
+  ...BUSINESS_EXAMPLES,
+  ...TRANSITION_EXAMPLES,
+];
+
 export function getResumeExample(slug: string): ResumeExample | undefined {
   return RESUME_EXAMPLES.find((e) => e.slug === slug);
+}
+
+function toEntry(slug: string, i: number, r: ExampleRole) {
+  return {
+    id: `ex-${slug}-${i}`,
+    company: r.company,
+    role: r.role,
+    location: r.location,
+    startDate: r.start,
+    endDate: r.end,
+    current: !r.end,
+    bullets: r.bullets,
+    projects: [],
+  };
 }
 
 /** Turns an example into a full resume draft the builder can load. */
@@ -408,19 +427,9 @@ export function exampleToResume(e: ResumeExample): Resume {
       location: e.experience.location === "Remote" ? "Your City" : e.experience.location,
     },
     summary: e.summary,
-    experience: [
-      {
-        id: `ex-${e.slug}-1`,
-        company: e.experience.company,
-        role: e.experience.role,
-        location: e.experience.location,
-        startDate: e.experience.start,
-        endDate: e.experience.end,
-        current: !e.experience.end,
-        bullets: e.experience.bullets,
-        projects: [],
-      },
-    ],
+    experience: [e.experience, e.previousExperience]
+      .filter((r): r is ExampleRole => r !== undefined)
+      .map((r, i) => toEntry(e.slug, i + 1, r)),
     education: [
       {
         id: `ed-${e.slug}-1`,
@@ -432,12 +441,12 @@ export function exampleToResume(e: ResumeExample): Resume {
       },
     ],
     skills: e.skills.map((s, i) => ({ id: `sk-${e.slug}-${i}`, label: s.label, items: s.items })),
-    projects: [],
-    certifications: [],
+    projects: (e.projects ?? []).map((p, i) => ({ id: `pr-${e.slug}-${i}`, name: p.name, description: "", bullets: p.bullets, technologies: [] })),
+    certifications: (e.certifications ?? []).map((c, i) => ({ id: `ce-${e.slug}-${i}`, name: c.name, issuer: c.issuer, date: c.year })),
     awards: [],
     languages: [],
-  customSection: { title: "", items: [] },
-  sectionOrder: [...SECTION_IDS],
-  hiddenSections: [],
+    customSection: { title: "", items: [] },
+    sectionOrder: [...SECTION_IDS],
+    hiddenSections: [],
   };
 }

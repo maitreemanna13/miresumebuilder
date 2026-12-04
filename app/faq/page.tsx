@@ -1,33 +1,22 @@
 import type { Metadata } from "next";
+import { faqJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/LegalPage";
 import { FAQ } from "@/lib/content/faq";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Frequently Asked Questions",
   description: `Answers about ${SITE_NAME}: pricing, accounts, ATS scores, AI writing help, privacy and data deletion.`,
-  alternates: { canonical: "/faq" },
-};
+  path: "/faq",
+});
 
-const STRUCTURED_DATA = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
 
 export default function FaqPage() {
   return (
     <LegalPage title="Frequently asked questions" showUpdated={false}>
-      <script
-        type="application/ld+json"
-        // Static content from lib/content/faq.ts — not user input.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
-      />
+      <JsonLd data={faqJsonLd(FAQ)} />
       <div className="divide-y divide-zinc-200 border-y border-zinc-200">
         {FAQ.map((f) => (
           <section key={f.q} className="py-6">

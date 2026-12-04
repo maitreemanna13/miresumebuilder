@@ -16,10 +16,11 @@ function isEmptyResume(r: Resume): boolean {
   return !r.contact.fullName.trim() && r.experience.length === 0 && r.education.length === 0;
 }
 
-export function ResumeCheckerClient() {
+/** `jobOnly` is the keyword checker page: the job match without the tab switch. */
+export function ResumeCheckerClient({ jobOnly = false }: { jobOnly?: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
-  const tab: Tab = params.get("tab") === "job" ? "job" : "ats";
+  const tab: Tab = jobOnly || params.get("tab") === "job" ? "job" : "ats";
   const hasHydrated = useResumeStore((s) => s.hasHydrated);
   const resume = useResumeStore((s) => s.resume);
   const replaceResume = useResumeStore((s) => s.replaceResume);
@@ -33,6 +34,7 @@ export function ResumeCheckerClient() {
 
   return (
     <div className="flex flex-col gap-6">
+      {jobOnly ? null : (
       <div role="tablist" aria-label="Checker mode" className="flex gap-1 self-center rounded-lg bg-zinc-100 p-1">
         {(
           [
@@ -45,7 +47,7 @@ export function ResumeCheckerClient() {
             role="tab"
             type="button"
             aria-selected={tab === id}
-            onClick={() => router.replace(id === "job" ? "/resume-checker?tab=job" : "/resume-checker", { scroll: false })}
+            onClick={() => router.replace(id === "job" ? "/ats-resume-checker?tab=job" : "/ats-resume-checker", { scroll: false })}
             className={`rounded-md px-4 py-2 text-sm font-medium ${
               tab === id ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900"
             }`}
@@ -54,6 +56,7 @@ export function ResumeCheckerClient() {
           </button>
         ))}
       </div>
+      )}
 
       {empty ? (
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center">
@@ -100,7 +103,7 @@ export function ResumeCheckerClient() {
               Check a different file
             </button>
           </p>
-          <div role="tabpanel">{tab === "ats" ? <AtsReportView /> : <JobMatchView />}</div>
+          {jobOnly ? <JobMatchView /> : <div role="tabpanel">{tab === "ats" ? <AtsReportView /> : <JobMatchView />}</div>}
         </>
       )}
 

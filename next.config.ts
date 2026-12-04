@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
     "/api/export/pdf": ["./public/fonts/**/*"],
   },
   poweredByHeader: false,
+  // Old URLs, already indexed and shared, move permanently to the names
+  // from the SEO plan. Query strings (?tab=job, ?collection=) carry over.
+  async redirects() {
+    return [
+      { source: "/resume-checker", destination: "/ats-resume-checker", permanent: true },
+      { source: "/choose-template", destination: "/resume-templates", permanent: true },
+    ];
+  },
   // Baseline security headers. A strict Content-Security-Policy is left out
   // deliberately: GoatCounter, Razorpay Checkout, the pdf.js worker and
   // inline JSON-LD would all need allow-listing, and a wrong CSP silently

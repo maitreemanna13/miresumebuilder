@@ -12,7 +12,7 @@ export const proxy = auth((req) => {
 
 // Explicit allow-list of protected paths, not a blanket "protect everything
 // except X" — so "/" and "/login" can never be accidentally gated. The
-// builder itself (/build, /upload, /choose-template) is open to anyone;
+// builder itself (/build, /upload, /resume-templates) is open to anyone;
 // only the admin dashboard needs a session at the page level. Downloading
 // a resume is gated separately, at the export API routes, since that's
 // the point sign-in actually matters.

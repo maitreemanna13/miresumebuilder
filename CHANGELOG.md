@@ -1,6 +1,64 @@
 # Changelog
 
-## Unreleased — `feature/rose-editorial-redesign`
+## Unreleased — `feature/seo-content`
+
+### Phase 4 (part 3): career guides
+- **10 career guides** at `/career-guides`: ATS-friendly resumes, tailoring to a job
+  description, mistakes to avoid, one page vs two, professional summaries, quantifying
+  achievements, explaining a career gap, experienced professionals, fresher preparation and
+  senior managers.
+- **Each guide page** has key takeaways, sections with examples and tips, a table of contents
+  (sticky on desktop), related resume examples, a call to action, related guides, a reading
+  time and an updated date, plus Article and BreadcrumbList structured data.
+- **Index page** with ItemList structured data.
+- **Linked in** from the footer ("Career guides"), from every example page's "More help" (the
+  guides that match its category) and from the landing pages' related links. Guides are in the
+  sitemap, using each guide's updated date.
+- Content lives in `lib/content/guides/`. A check confirms unique titles and descriptions under
+  the length limits, no sentences shared with other pages, valid links, and that every guide is
+  linked from at least one other guide. Figures in the examples are labelled as illustrative.
+
+### Phase 4 (part 2): resume examples
+- **28 resume examples** (10 existing, 18 new): Python, Java and full stack developers, DevOps
+  engineer, AWS solutions architect, engineering manager, data engineer, senior data engineer,
+  data architect, Databricks engineer, data scientist, business analyst, project manager,
+  financial analyst, MBA fresher, engineering fresher, career change, and returning after a
+  career break. Existing URLs are unchanged.
+- **Every example page** now has: a full sample resume with a fictional person (earlier role,
+  projects and certifications where they fit), role-specific advice, two or three summary
+  examples, weak-versus-strong bullet examples, common mistakes, keywords, recommended
+  templates, quick tips, related examples and links to the matching help pages.
+- **Examples index** grouped into eight categories, with ItemList structured data.
+- Content lives in `lib/content/examples/`. A check confirms unique titles and descriptions,
+  no sentences shared between pages, valid related links and templates, and that every
+  example loads into the editor and prints in its recommended templates within two pages.
+- "Start from this example" now receives a ready-made draft from the server, so the example
+  content isn't shipped to the browser as JavaScript.
+
+### Phase 4 (part 1): technical SEO and landing pages
+- **Fix: wrong canonical URLs.** The root layout's `canonical: "/"` was inherited by every page
+  that didn't set its own, so `/choose-template`, `/upload`, `/build` and `/login` all told
+  search engines they were copies of the homepage. Every public page now has its own.
+- **Renamed URLs** with permanent (308) redirects, query strings kept:
+  `/resume-checker` → `/ats-resume-checker`, `/choose-template` → `/resume-templates`.
+- **New landing pages**: `/resume-builder`, `/resume-keyword-checker` (the job-match tool
+  plus guidance), `/resume-for-freshers`, `/professional-resume-builder`,
+  `/executive-resume-builder`. Copy lives in `lib/content/landingPages.ts` and must stay true
+  to the product. `/cover-letter-builder` waits for the cover letter feature (phase 5).
+- **Metadata** built by `lib/seo.ts`: title, description, canonical, Open Graph and Twitter
+  card (with image) for every page; titles kept to about 60 characters.
+- **Not indexed**: the editor, sign-in and admin pages carry `noindex`; robots.txt now only
+  blocks `/api/`, so crawlers can see that tag.
+- **Structured data**: Organization, WebSite and WebApplication on the homepage;
+  BreadcrumbList and FAQPage on content pages. No ratings or reviews are claimed.
+- **Breadcrumbs** on landing pages, the ATS checker, the template gallery and examples.
+- **Template gallery** heading, intro and a "How to choose a resume template" guide are now
+  server-rendered (they were only rendered in the browser before).
+- **Share image** redesigned in the Rose Editorial style.
+- **Search Console**: set `GOOGLE_SITE_VERIFICATION` to add the verification tag.
+- Footer: new "Resume help" column; sitemap lists the new pages.
+
+## Phases 2–3 — `feature/rose-editorial-redesign` (merged)
 
 ### Phase 3 (part 2): sections, page size, AI bullet fix
 - **Fix: role bullet points.** Bullets written directly under a job (not under one of its

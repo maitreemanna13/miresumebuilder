@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/LegalPage";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
   description: `Get help with ${SITE_NAME} — support, payments, privacy and feedback.`,
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 const TOPICS = [
   {

@@ -3,7 +3,7 @@ import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import GoatCounter from "@/components/GoatCounter";
 import "./globals.css";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Self-hosted by next/font at build time: no request to Google from the
 // visitor's browser. Families are wired to tokens in globals.css.
@@ -20,8 +20,6 @@ const playfair = Playfair_Display({
 // "theme" in localStorage is "light" | "dark"; absent = follow the system.
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
-const SITE_DESCRIPTION =
-  "Build a free, ATS-friendly resume in minutes. 40+ professional templates, a free ATS checker with clear fixes, job keyword matching and AI help that never invents experience. No sign-up to start.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -42,9 +40,13 @@ export const metadata: Metadata = {
     "resume for freshers",
     "resume format India",
   ],
-  alternates: {
-    canonical: "/",
-  },
+  // No site-wide canonical: every child page would inherit it and claim to
+  // be a copy of the homepage. Each page sets its own (see lib/seo.ts).
+  // Google Search Console: set GOOGLE_SITE_VERIFICATION to the token from
+  // the "HTML tag" method (only the content="…" value).
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   openGraph: {
     type: "website",
     url: SITE_URL,

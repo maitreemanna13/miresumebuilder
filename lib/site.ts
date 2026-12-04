@@ -1,6 +1,8 @@
 // Site-wide constants. Change branding or contact details here only.
 export const SITE_URL = "https://www.miresumebuilder.com";
 export const SITE_NAME = "MiResumeBuilder";
+export const SITE_DESCRIPTION =
+  "Build a free, ATS-friendly resume in minutes. 40+ professional templates, a free ATS checker with clear fixes, job keyword matching and AI help that never invents experience. No sign-up to start.";
 export const SITE_TAGLINE = "Free AI resume builder & ATS checker";
 // Brand: the lowercase wordmark is visual only — SITE_NAME stays the
 // official name in metadata, legal pages and structured data.
