@@ -52,3 +52,6 @@ export const TEMPLATE_LIST: { id: string; name: string }[] = Object.entries(TEMP
 export function templateName(id: string): string {
   return TEMPLATE_NAMES[id] ?? TEMPLATE_LIST[0].name;
 }
+
+/** Templates whose colours are fixed (registry `supportsAccentColor: false`). Must match registry.ts. */
+export const FIXED_COLOUR_TEMPLATES: readonly string[] = ["classic", "minimal"];
