@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Resume } from "@/lib/schema/resume";
-import type { ResumeTemplate } from "@/templates/types";
+import { getTemplate } from "@/templates/registry";
 import { renderPdfToCanvases } from "@/lib/pdf/renderPdfPreview";
 import { resumeForOutput } from "@/lib/schema/resume";
 
@@ -11,13 +11,13 @@ import { resumeForOutput } from "@/lib/schema/resume";
 // each thumbnail only renders once it's scrolled near the viewport,
 // via IntersectionObserver, rather than all at once on page load.
 export function TemplateThumbnail({
-  template,
+  templateId,
   resume,
   accentColor,
   heightClass = "h-72",
   scale = 1.5,
 }: {
-  template: ResumeTemplate;
+  templateId: string;
   resume: Resume;
   accentColor?: string;
   /** Wrapper height; the page is cropped to it. Use "h-auto" for a full first page. */
@@ -55,6 +55,7 @@ export function TemplateThumbnail({
     async function render() {
       setStatus("loading");
       try {
+        const template = getTemplate(templateId);
         await renderPdfToCanvases(
           <template.Document resume={resumeForOutput(resume)} accentColor={accentColor} />,
           container!,
@@ -70,13 +71,12 @@ export function TemplateThumbnail({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- template.Document identity is stable per template
-  }, [isNearViewport, resume, accentColor, scale]);
+  }, [isNearViewport, templateId, resume, accentColor, scale]);
 
   return (
     <div ref={wrapperRef} className={`${heightClass} w-full overflow-hidden bg-zinc-100`}>
       {status !== "ready" ? (
-        <div className="flex aspect-[1/1.414] h-full w-full items-center justify-center text-xs text-zinc-400">
+        <div className="flex aspect-[8.5/11] h-full w-full items-center justify-center text-xs text-zinc-400">
           {status === "error" ? "Couldn't render preview" : "Loading…"}
         </div>
       ) : null}

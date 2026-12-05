@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/site/IntentLink";
 import { FREE_FEATURES, PRODUCTS, formatRupees } from "@/lib/billing/plans";
 import { BuyButton } from "./BuyButton";
 
@@ -34,12 +34,12 @@ export function PricingGrid({ paymentsEnabled }: { paymentsEnabled: boolean }) {
               </li>
             ))}
           </ul>
-          <Link
+          <IntentLink
             href="/build"
             className="mt-6 rounded-md border border-zinc-300 px-4 py-2.5 text-center text-sm font-semibold text-zinc-800 hover:border-indigo-400"
           >
             Start free
-          </Link>
+          </IntentLink>
         </div>
 
         {paid.map((p) => (

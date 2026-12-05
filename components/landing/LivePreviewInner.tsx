@@ -1,7 +1,6 @@
 "use client";
 
 import "@/lib/browserPolyfills";
-import { getTemplate } from "@/templates/registry";
 import { SAMPLE_RESUME } from "@/lib/sampleResume";
 import { TemplateThumbnail } from "@/components/builder/TemplateThumbnail";
 
@@ -18,7 +17,7 @@ export default function LivePreviewInner({
 }) {
   return (
     <TemplateThumbnail
-      template={getTemplate(templateId)}
+      templateId={templateId}
       resume={SAMPLE_RESUME}
       accentColor={accentColor}
       heightClass={heightClass}

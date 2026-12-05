@@ -1,6 +1,6 @@
 // Template id -> display name, without importing any react-pdf code, so
 // server-rendered marketing pages stay light. Must match registry.ts
-// (checked by the template catalog test).
+// (checked by `npm run check:templates`).
 export const TEMPLATE_NAMES: Record<string, string> = {
   "classic": "Classic",
   "modern-sidebar": "Modern Sidebar",
@@ -44,3 +44,14 @@ export const TEMPLATE_NAMES: Record<string, string> = {
   "teal-split-column": "Teal Split Column",
   "chip-sidebar": "Chip Sidebar",
 };
+
+/** Every template as `{ id, name }`, in gallery order — for lists that don't render a PDF. */
+export const TEMPLATE_LIST: { id: string; name: string }[] = Object.entries(TEMPLATE_NAMES).map(([id, name]) => ({ id, name }));
+
+/** Display name for a template id, falling back to the first template like `getTemplate` does. */
+export function templateName(id: string): string {
+  return TEMPLATE_NAMES[id] ?? TEMPLATE_LIST[0].name;
+}
+
+/** Templates whose colours are fixed (registry `supportsAccentColor: false`). Must match registry.ts (checked by `npm run check:templates`). */
+export const FIXED_COLOUR_TEMPLATES: readonly string[] = ["classic", "minimal"];

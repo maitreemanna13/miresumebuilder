@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 import { HomeLogo } from "@/components/brand/Wordmark";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { track } from "@/lib/analytics";
+import { IntentLink } from "@/components/site/IntentLink";
 
 // Only features that exist are linked. Add "Cover Letter" here once the
 // cover-letter builder ships.
@@ -48,8 +49,9 @@ export function SiteHeader() {
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href);
+            const NavLink = item.href === "/build" ? IntentLink : Link;
             return (
-              <Link
+              <NavLink
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
@@ -58,7 +60,7 @@ export function SiteHeader() {
                 }`}
               >
                 {item.label}
-              </Link>
+              </NavLink>
             );
           })}
         </nav>
@@ -81,13 +83,13 @@ export function SiteHeader() {
               Sign in
             </Link>
           )}
-          <Link
+          <IntentLink
             href="/build"
             onClick={() => track("cta_click", { cta: "header_get_started" })}
             className="rounded-md bg-plum px-4 py-2 font-display text-sm font-semibold text-on-plum shadow-sm transition-colors hover:bg-plum-hover"
           >
             Get Started
-          </Link>
+          </IntentLink>
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
@@ -107,19 +109,22 @@ export function SiteHeader() {
 
       {open ? (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line bg-page px-4 pb-5 pt-2 lg:hidden">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-              className="block rounded-md px-3 py-3 font-display text-base font-medium text-ink hover:bg-hover"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            const NavLink = item.href === "/build" ? IntentLink : Link;
+            return (
+              <NavLink
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                className="block rounded-md px-3 py-3 font-display text-base font-medium text-ink hover:bg-hover"
+              >
+                {item.label}
+              </NavLink>
+            );
+          })}
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <Link
+            <IntentLink
               href="/build"
               onClick={() => {
                 setOpen(false);
@@ -128,7 +133,7 @@ export function SiteHeader() {
               className="rounded-md bg-plum px-4 py-3 text-center font-display text-sm font-semibold text-on-plum"
             >
               Get Started
-            </Link>
+            </IntentLink>
             {session?.user ? (
               <button
                 type="button"

@@ -20,8 +20,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { PricingGrid } from "@/components/billing/PricingGrid";
 import { TrackedLink } from "@/components/site/TrackedLink";
 import { LivePreview } from "@/components/landing/LivePreview";
+import { SignatureSection } from "@/components/landing/SignatureSection";
 import { TEMPLATE_NAMES } from "@/templates/names";
-import { TEMPLATE_COLLECTIONS, getTemplateMeta, isAtsSafe, LAYOUT_LABELS } from "@/templates/catalog";
+import { isAtsSafe } from "@/templates/catalog";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
 import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
 import { FAQ } from "@/lib/content/faq";
@@ -44,7 +45,6 @@ const HIGHLIGHTS = [
   { value: "PDF + Word", label: "export" },
 ];
 
-const SHOWCASE = ["executive", "modern-sidebar", "underline-accent", "teal-split-column"];
 
 const JOURNEYS = [
   {
@@ -392,6 +392,7 @@ export default function LandingPage() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <TrackedLink
                   href="/build"
+                  prefetchOnIntent
                   event={{ name: "cta_click", props: { cta: "hero_create" } }}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-plum px-6 py-3.5 font-display text-sm font-semibold text-on-plum shadow-sm transition-colors hover:bg-plum-hover"
                 >
@@ -431,6 +432,7 @@ export default function LandingPage() {
               <TrackedLink
                 key={j.id}
                 href={j.href}
+                prefetchOnIntent={j.href.startsWith("/build")}
                 event={{ name: "journey_start", props: { journey: j.id } }}
                 className="group flex flex-col bg-surface p-6 transition-colors hover:bg-hover"
               >
@@ -446,62 +448,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* D. Template gallery */}
-        <section className="border-y border-line bg-surface-2 py-20 lg:py-24" aria-labelledby="templates">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <SectionHeading
-                id="templates"
-                title="Find a style that's uniquely yours."
-                lead="From your first job to your next leadership role."
-              />
-              <TrackedLink
-                href="/resume-templates"
-                event={{ name: "cta_click", props: { cta: "browse_templates" } }}
-                className="inline-flex shrink-0 items-center gap-1.5 font-display text-sm font-semibold text-accent-ink hover:underline hover:underline-offset-4"
-              >
-                Browse all {TEMPLATE_COUNT} templates <ArrowRight aria-hidden className="h-4 w-4" />
-              </TrackedLink>
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Template collections">
-              {TEMPLATE_COLLECTIONS.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={`/resume-templates?collection=${c.id}`}
-                    title={c.description}
-                    className="inline-block rounded-md border border-line bg-surface px-3.5 py-2 font-display text-sm font-medium text-ink transition-colors hover:border-rose hover:bg-hover"
-                  >
-                    {c.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {SHOWCASE.map((id) => {
-                const meta = getTemplateMeta(id);
-                return (
-                  <Link
-                    key={id}
-                    href={`/resume-templates?preview=${id}`}
-                    className="group overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-lg"
-                  >
-                    <div className="border-b border-line bg-zinc-100 p-4">
-                      <div className="overflow-hidden rounded-sm shadow-sm">
-                        <LivePreview templateId={id} scale={1} />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 px-4 py-3">
-                      <span className="font-display text-sm font-semibold text-ink">{TEMPLATE_NAMES[id]}</span>
-                      <span className="text-xs text-muted">
-                        {isAtsSafe(id) ? "ATS-safe" : LAYOUT_LABELS[meta.layout]}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* D. Signature Collection */}
+        <SignatureSection />
 
         {/* F. How it works */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24" aria-labelledby="how">
@@ -653,6 +601,7 @@ export default function LandingPage() {
             <p className="mt-3 text-on-plum/80">Free to build, check and download.</p>
             <TrackedLink
               href="/build"
+              prefetchOnIntent
               event={{ name: "cta_click", props: { cta: "footer_create" } }}
               className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#fff] px-6 py-3.5 font-display text-sm font-semibold text-[#702d55] transition-colors hover:bg-[#fbeef4]"
             >

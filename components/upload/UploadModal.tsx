@@ -26,10 +26,14 @@ export function UploadModal({
     setError(null);
     setLimitReached(false);
     track("upload_started", { type: file.name.toLowerCase().endsWith(".pdf") ? "pdf" : "docx" });
+    // Only the HTTP status goes to analytics, never a message that might
+    // one day echo something from the file.
+    let status = "network";
     try {
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/parse-resume", { method: "POST", body: formData });
+      status = String(res.status);
       const data = await res.json();
       if (res.status === 402) {
         setLimitReached(true);
@@ -39,7 +43,7 @@ export function UploadModal({
       track("upload_succeeded");
       onExtracted(data.resume);
     } catch (err) {
-      track("upload_failed", { status: err instanceof Error ? err.message.slice(0, 30) : "unknown" });
+      track("upload_failed", { status });
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setLoading(false);

@@ -1,6 +1,74 @@
 # Changelog
 
-## Unreleased — `feature/seo-content`
+## Unreleased — `feature/signature-collection`
+
+### Homepage: the Signature Collection
+- **New homepage template section.** It replaces the category buttons and four-card grid with
+  editorial copy beside a carousel of three curated collections:
+  - **The Signature Edit:** Executive in Dusty Rose, Navy Banner Sidebar, Centered Serif in Taupe.
+  - **The Executive Edit:** Bordered Frame in Black, Framed Card, Underline Sidebar.
+  - **The Contemporary Edit:** Ribbon in Lavender, Underline Accent in Black, Blush Sidebar.
+  All 41 templates were reviewed. Templates with a photo slot are left out, because without
+  a photo they show a placeholder face. The full catalogue stays on `/resume-templates`.
+- **Real previews.** Each preview is the actual template, drawn with a fictional person from
+  the resume examples plus extra fictional languages, awards and certifications
+  (`lib/content/showcaseResumes.ts`), so the page looks full.
+  - `npm run showcase:render` draws the images, rasterising the same react-pdf output a
+    download produces, and saves WebP files to `public/showcase/` at 560 and 1120 px (about
+    30 and 90 KB).
+  - To change the featured templates, edit `lib/content/signatureCollection.ts` and re-run
+    the command. The carousel component doesn't need touching.
+- **Carousel:** layered papers on a blush stage, white in both themes. It has previous and next
+  arrows, dots, the collection name, swipe, and the left and right arrow keys.
+  - It rotates every 8 seconds, pausing on hover or focus and stopping after any interaction.
+  - There's a pause button, and nothing animates or rotates when reduced motion is on.
+  - A collection's images load only when it's about to be shown, and the section loads
+    nothing until it's near the screen. Homepage layout shift stays at 0.
+- **Preview dialog:** opens from any paper and shows a large preview, the template's layout,
+  professions and level, and an honest ATS note: a badge for single-column designs, an
+  explanation for two-column ones.
+  - Visitors can pick a colour: the same resume is redrawn live, and the PDF engine loads only then.
+  - "Use this template" opens the editor with that template and colour selected, after the
+    saved resume has loaded, so nothing saved is overwritten.
+- **`npm run check:templates`** checks that `templates/names.ts` still matches the registry
+  (ids, names, order, fixed-colour templates) and that every template has a catalog entry. It
+  also checks the collection: three templates each, no photo slots or repeats, palette
+  colours, known examples and every image present.
+- `@napi-rs/canvas` (free, already installed through `pdf-parse`) is now a declared dev
+  dependency at the same version, for the render command.
+
+## Unreleased — `feature/perf-analytics`
+
+### Phase 4 (part 4): performance and analytics
+Lab figures: mobile emulation, 4× CPU slowdown, slow-4G network, local production build.
+
+- **The PDF engine no longer loads on pages that don't draw a resume.** The ATS checker
+  imported the template registry (all 41 templates plus react-pdf, about 1.5 MB of
+  JavaScript) only to look up a template's display name. Links to the editor also made Next
+  prefetch the editor's code as soon as they came into view. Fixes:
+  - Template names and the template list now come from `templates/names.ts`, which has no
+    PDF code. The gallery's thumbnails load the registry only when they're about to render.
+  - Links to `/build` use the new `IntentLink`, which prefetches on hover, focus or touch
+    instead of whenever the link is visible.
+  - Results: the ATS and keyword checkers dropped from about 806 KB to 260 KB of JS, and
+    the example page from about 764 KB to 278 KB (TBT about 600 ms → 150 ms).
+- **Homepage previews load later.** They're still real PDF renders, but the PDF code is now
+  fetched only when a preview is within a screen of view and the browser is idle, not during
+  hydration. The homepage also used to load two identical copies of react-pdf; it now loads one.
+- **Layout shift fixed** on `/resume-templates` (CLS 0.41 → 0) and `/ats-resume-checker`
+  (0.21 → 0.002). Both showed a one-line "Loading…" until the browser read the URL and the
+  saved resume, then pushed the rest of the page down. Now:
+  - The server renders the real layout: the gallery grid with names and filters, and the
+    checker's tabs with its "add your resume" box.
+  - Only the thumbnails wait for the saved resume.
+  - Search engines now also see the template list in the HTML.
+  - Preview placeholders use Letter proportions, which the previews render at.
+- **Analytics** (GoatCounter, unchanged otherwise):
+  - Clicks on the guide pages' main button are counted (`cta_click`, `guide_<slug>`).
+  - A failed upload now reports only the HTTP status, never an error message.
+  - Every event was audited; none carries resume content, file names or personal details.
+
+## Merged in #6 — `feature/seo-content`
 
 ### Phase 4 (part 3): career guides
 - **10 career guides** at `/career-guides`: ATS-friendly resumes, tailoring to a job

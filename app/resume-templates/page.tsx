@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { TEMPLATE_COLLECTIONS, isAtsSafe } from "@/templates/catalog";
-import { TemplateGallery } from "./TemplateGallery";
+import { TemplateGallery, TemplateGalleryFallback } from "./TemplateGallery";
 
 const COUNT = Object.keys(TEMPLATE_NAMES).length;
 const ATS_SAFE = Object.keys(TEMPLATE_NAMES).filter(isAtsSafe).length;
@@ -51,7 +51,7 @@ export default function ResumeTemplatesPage() {
           own details, and you can change templates any time.
         </p>
 
-        <Suspense fallback={<p className="mt-8 text-sm text-muted">Loading templates…</p>}>
+        <Suspense fallback={<TemplateGalleryFallback />}>
           <TemplateGallery />
         </Suspense>
 
