@@ -1,4 +1,5 @@
 // Draws the homepage Signature Collection previews from the real templates.
+// Check the result with `npm run check:templates`.
 //
 //   npm run showcase:render
 //

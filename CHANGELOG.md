@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — `feature/signature-collection`
+
+### Homepage: the Signature Collection
+- **New homepage template section.** It replaces the category buttons and four-card grid with
+  editorial copy beside a carousel of three curated collections:
+  - **The Signature Edit:** Executive in Dusty Rose, Navy Banner Sidebar, Centered Serif in Taupe.
+  - **The Executive Edit:** Bordered Frame in Black, Framed Card, Underline Sidebar.
+  - **The Contemporary Edit:** Ribbon in Lavender, Underline Accent in Black, Blush Sidebar.
+  All 41 templates were reviewed. Templates with a photo slot are left out, because without
+  a photo they show a placeholder face. The full catalogue stays on `/resume-templates`.
+- **Real previews.** Each preview is the actual template, drawn with a fictional person from
+  the resume examples plus extra fictional languages, awards and certifications
+  (`lib/content/showcaseResumes.ts`), so the page looks full.
+  - `npm run showcase:render` draws the images, rasterising the same react-pdf output a
+    download produces, and saves WebP files to `public/showcase/` at 560 and 1120 px (about
+    30 and 90 KB).
+  - To change the featured templates, edit `lib/content/signatureCollection.ts` and re-run
+    the command. The carousel component doesn't need touching.
+- **Carousel:** layered papers on a blush stage, white in both themes. It has previous and next
+  arrows, dots, the collection name, swipe, and the left and right arrow keys.
+  - It rotates every 8 seconds, pausing on hover or focus and stopping after any interaction.
+  - There's a pause button, and nothing animates or rotates when reduced motion is on.
+  - A collection's images load only when it's about to be shown, and the section loads
+    nothing until it's near the screen. Homepage layout shift stays at 0.
+- **Preview dialog:** opens from any paper and shows a large preview, the template's layout,
+  professions and level, and an honest ATS note: a badge for single-column designs, an
+  explanation for two-column ones.
+  - Visitors can pick a colour: the same resume is redrawn live, and the PDF engine loads only then.
+  - "Use this template" opens the editor with that template and colour selected, after the
+    saved resume has loaded, so nothing saved is overwritten.
+- **`npm run check:templates`** checks that `templates/names.ts` still matches the registry
+  (ids, names, order, fixed-colour templates) and that every template has a catalog entry. It
+  also checks the collection: three templates each, no photo slots or repeats, palette
+  colours, known examples and every image present.
+- `@napi-rs/canvas` (free, already installed through `pdf-parse`) is now a declared dev
+  dependency at the same version, for the render command.
+
 ## Unreleased — `feature/perf-analytics`
 
 ### Phase 4 (part 4): performance and analytics

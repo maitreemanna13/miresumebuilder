@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "showcase:render": "node --import ./scripts/showcase/register.mjs scripts/showcase/render.mjs",
+    "showcase:render": "node --import ./scripts/ts/register.mjs scripts/showcase/render.mjs",
+    "check:templates": "node --import ./scripts/ts/register.mjs scripts/check-templates.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.11.10",
