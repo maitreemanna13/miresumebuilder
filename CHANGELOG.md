@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — `feature/jd-char-counter`
+
+- **Character counter on every job description box:** Tailor to a job posting, the keyword
+  checker and the cover letter. It shows "6,200 / 8,000 characters", turns amber near the limit,
+  and warns when the limit is reached (anything past 8,000 characters is cut off).
+- A job description handed from the keyword checker to Tailor that is over the limit now shows
+  "Too long: remove N characters" and disables the Tailor button, instead of failing only after
+  you submit.
+- Shared component: `components/ui/CharCount.tsx`. It's announced to screen readers through
+  `aria-describedby`.
+
 ## Unreleased — `chore/footer-portfolio`
 
 - The footer no longer links to the maker's portfolio. The About page still mentions it, and

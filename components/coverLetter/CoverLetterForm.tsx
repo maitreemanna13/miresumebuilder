@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Loader2, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useResumeStore } from "@/store/resumeStore";
@@ -8,6 +8,7 @@ import { useCoverLetterStore } from "@/store/coverLetterStore";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { CharCount } from "@/components/ui/CharCount";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
 import { PAPER_SIZES } from "@/lib/paperSize";
 import {
@@ -65,6 +66,7 @@ function JobSection() {
   const set = useLetterField();
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
+  const countId = useId();
   const [result, setResult] = useState<{ note?: string; error?: string; outOfCredits?: boolean } | null>(null);
   const hasText = letter.paragraphs.some((p) => p.text.trim());
 
@@ -97,9 +99,11 @@ function JobSection() {
           rows={5}
           maxLength={8000}
           value={letter.jobDescription}
+          aria-describedby={countId}
           placeholder="Paste the job ad for a letter that speaks to it."
           onChange={(e) => set("jobDescription", e.target.value)}
         />
+        <CharCount id={countId} length={letter.jobDescription.length} max={8000} />
       </Field>
 
       <div className="rounded-lg border border-line bg-blush/40 p-4 dark:bg-white/5">

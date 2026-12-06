@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { CharCount } from "@/components/ui/CharCount";
 import { PENDING_JD_KEY } from "@/components/ats/JobMatchView";
 
 // A job description handed over from the keyword matcher opens this form
@@ -27,6 +28,7 @@ export function TailorToJobForm({
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
   const [jobDescription, setJobDescription] = useState(pendingJobDescription);
+  const countId = useId();
 
   // The assistant panel can already be on screen when the keyword matcher
   // hands over a job description, so also pick it up when asked to open.
@@ -112,14 +114,16 @@ export function TailorToJobForm({
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
           maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+          aria-describedby={countId}
           placeholder="Paste the full job description here..."
         />
+        <CharCount id={countId} length={jobDescription.length} max={MAX_JOB_DESCRIPTION_LENGTH} />
       </Field>
 
       <button
         type="button"
         onClick={handleSubmit}
-        disabled={disabled || !jobDescription.trim()}
+        disabled={disabled || !jobDescription.trim() || jobDescription.length > MAX_JOB_DESCRIPTION_LENGTH}
         className="self-end rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700 disabled:opacity-50"
       >
         Tailor resume (1 credit)

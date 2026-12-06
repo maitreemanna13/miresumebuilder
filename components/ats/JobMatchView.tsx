@@ -1,12 +1,13 @@
 "use client";
 
 import { resumeForOutput } from "@/lib/schema/resume";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { matchJobDescription, type JobMatch } from "@/lib/ats/keywords";
 import { resumeToText } from "@/lib/ats/checkResume";
 import { ScoreRing } from "./AtsReportView";
+import { CharCount } from "@/components/ui/CharCount";
 import { track } from "@/lib/analytics";
 
 export const PENDING_JD_KEY = "resume-builder:pending-job-description";
@@ -19,6 +20,7 @@ const MAX_JD = 8000;
  * to stuff in skills you don't have.
  */
 export function JobMatchView({ onTailor }: { onTailor?: (jobDescription: string) => void }) {
+  const countId = useId();
   const router = useRouter();
   const resume = useResumeStore((s) => s.resume);
   const [jd, setJd] = useState("");
@@ -53,17 +55,14 @@ export function JobMatchView({ onTailor }: { onTailor?: (jobDescription: string)
           id="jd-input"
           rows={8}
           maxLength={MAX_JD}
+          aria-describedby={countId}
           value={jd}
           onChange={(e) => setJd(e.target.value)}
           placeholder="Paste the full job posting — responsibilities and requirements."
           className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
         />
-        <div className="flex items-center justify-between text-xs text-zinc-500">
-          <span>Analysed on your device — the job description isn&apos;t uploaded.</span>
-          <span>
-            {jd.length}/{MAX_JD}
-          </span>
-        </div>
+        <CharCount id={countId} length={jd.length} max={MAX_JD} />
+        <p className="text-xs text-zinc-500">Analysed on your device — the job description isn&apos;t uploaded.</p>
         <button
           type="button"
           onClick={run}
