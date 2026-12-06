@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — `chore/footer-portfolio`
+
+- The footer no longer links to the maker's portfolio. The About page still mentions it, and
+  MiTechShots stays in the footer.
+
 ## Unreleased — `feature/cover-letters`
 
 ### Cover letter builder (Phase 5)

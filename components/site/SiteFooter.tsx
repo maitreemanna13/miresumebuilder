@@ -85,7 +85,7 @@ export function SiteFooter() {
           <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             <span>More from the maker:</span>
-            {ECOSYSTEM_LINKS.map((l) => (
+            {ECOSYSTEM_LINKS.filter((l) => l.inFooter).map((l) => (
               <a key={l.href} href={l.href} target="_blank" rel="noopener" title={l.description} className="hover:text-accent-ink">
                 {l.label}
               </a>
