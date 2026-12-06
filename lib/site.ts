@@ -9,18 +9,21 @@ export const SITE_TAGLINE = "Free AI resume builder & ATS checker";
 export const WORDMARK = "miresume";
 export const BRAND_LINE = "Build your next chapter.";
 
-// Related products by the same maker, linked from the footer and from
-// technology resume examples. Keep this list short — no heavy cross-promotion.
+// Related products by the same maker, linked from the About page and, where
+// inFooter is set, the footer. Keep this list short — no heavy cross-promotion.
 export const ECOSYSTEM_LINKS = [
   {
     href: "https://mitechshots.com/",
     label: "MiTechShots",
     description: "Technical learning and interview preparation",
+    inFooter: true,
   },
   {
     href: "https://maitreemanna.com/",
     label: "Maker's portfolio",
     description: "Professional portfolio of the maker",
+    // Linked from the About page only, not the footer.
+    inFooter: false,
   },
 ] as const;
 
