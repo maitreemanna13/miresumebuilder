@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — `feature/hero-stardust`
+
+### Homepage hero: Signature Rose Stardust background
+- **New animated background** behind the homepage hero (`components/landing/SignatureStardustBackground.tsx`,
+  styles under "Signature Rose Stardust" in `app/globals.css`). The hero's content and layout
+  are unchanged. It has three layers:
+  - 72 small luminous particles (1.5–5 px) in rose gold, dusty rose and champagne. They drift
+    upward or diagonally and fade in and out on 6–14 second cycles. Phones show 36.
+    - The particles move in 8 scattered clusters, one animated layer each, not as 72 separate
+      animations.
+    - Chrome updates every running animation on the main thread whenever it renders a frame
+      there. With 72 separate animations, the hero cost about 100 ms of main-thread time per
+      second on desktop; clusters bring that down to the same as paused.
+  - Four soft pools of light that breathe and drift on 13–20 second cycles. The strongest sits
+    behind the editor preview.
+  - Seven golden four-point sparkles that twinkle briefly on 5–10 second cycles. Phones show 4.
+- **Themes:**
+  - Light: a pink base with rose-gold particles, champagne light behind the preview and golden
+    sparkles.
+  - Dark: the existing deep plum with glowing pink particles, rose and purple light, and soft gold
+    sparkles.
+- **Readability:** in light mode the light under the copy is pearl, lighter than the base,
+  because the muted text has little contrast to spare. Phones use a warm pearl for every pool
+  of light. Measured over a full cycle, hero text stays at 4.5:1 or above in all four modes.
+- **Accessibility:**
+  - The layer is decorative: hidden from screen readers, with no pointer events.
+  - A discreet pause/resume button sits in the hero's bottom-right corner.
+  - With reduced motion on, a still composition is shown and the button is hidden.
+- **Performance:**
+  - Pure CSS, animating only transform and opacity, and run by the compositor.
+  - No JavaScript runs per frame, and nothing new is downloaded apart from about 2.5 KB of
+    gzipped HTML.
+  - It pauses when the hero is scrolled off screen. Layout shift stays at 0, and there's no
+    horizontal overflow.
+  - Particle styles use animation longhands: the CSS minifier rewrites a nameless
+    `animation:` shorthand to `animation: none`, which silently made each particle play once.
+
 ## Unreleased — `feature/signature-collection`
 
 ### Homepage: the Signature Collection
