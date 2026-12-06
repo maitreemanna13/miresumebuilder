@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   EyeOff,
   FileText,
   LayoutTemplate,
+  Mail,
   MoreHorizontal,
   Redo2,
   Sparkles,
@@ -256,6 +258,10 @@ export function EditorToolbar({ onOpenSection }: { onOpenSection: (id: "template
             <Sparkles aria-hidden className="h-4 w-4" />
             <span className="hidden 2xl:inline">AI Assistant</span>
           </button>
+          <Link href="/cover-letter" className={ICON_BTN} title="Write a matching cover letter">
+            <Mail aria-hidden className="h-4 w-4" />
+            <span className="hidden 2xl:inline">Cover letter</span>
+          </Link>
         </div>
           <Popover label="More" icon={<MoreHorizontal aria-hidden className="h-4 w-4" />}>
             <div className="flex flex-col p-2">

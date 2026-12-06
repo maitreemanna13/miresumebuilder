@@ -92,7 +92,13 @@ export async function POST(request: NextRequest) {
       messages: [
         {
           role: "user",
-          content: buildRefineUserMessage(parsedResume.data, instruction, jobDescriptionText),
+          // Never send the photo: it's up to 400 KB of base64 the model can't
+          // edit, and would cost tens of thousands of tokens per request.
+          content: buildRefineUserMessage(
+            { ...parsedResume.data, contact: { ...parsedResume.data.contact, photoDataUrl: undefined } },
+            instruction,
+            jobDescriptionText
+          ),
         },
       ],
       output_config: {
