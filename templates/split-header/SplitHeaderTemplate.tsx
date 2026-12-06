@@ -18,7 +18,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     // gives every generated page a real bottom margin. No paddingTop here —
     // the header row is a normal-flow child (renders once, on page 1 only),
     // so page-level top padding would push it away from the true top edge.
-    page: { fontFamily: "Helvetica", fontSize: 9.5, color: "#1f2937", paddingBottom: 40 },
+    page: { fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#1f2937", paddingBottom: 40 },
     // Two solid color blocks side by side — a bold, modern header treatment
     // that avoids gradients (not reliably supported by this renderer).
     headerRow: { flexDirection: "row" },
@@ -36,7 +36,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       paddingHorizontal: 28,
       justifyContent: "center",
     },
-    name: { fontSize: 22, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+    name: { fontSize: 22, fontFamily: ["Helvetica-Bold", "Lato-Bold"], color: "#ffffff" },
     headline: { fontSize: 10.5, marginTop: 4, color: "#ffffff", opacity: 0.9 },
     contactItem: { fontSize: 9, color: accent, marginBottom: 4 },
 
@@ -48,7 +48,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     topSpacer: { height: 24 },
     sectionTitle: {
       fontSize: 10.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: accent,
@@ -61,7 +61,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: "#777777" },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -69,7 +69,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1 },
   };
 }

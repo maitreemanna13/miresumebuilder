@@ -5,6 +5,7 @@ export const TRANSITION_EXAMPLES: ResumeExample[] = [
   {
     slug: "mba-fresher",
     category: "early-career",
+    level: "fresher",
     title: "MBA Fresher Resume Example",
     shortTitle: "MBA fresher",
     role: "Management Trainee",
@@ -110,6 +111,7 @@ export const TRANSITION_EXAMPLES: ResumeExample[] = [
   {
     slug: "engineering-fresher",
     category: "early-career",
+    level: "fresher",
     title: "Engineering Fresher Resume Example",
     shortTitle: "Engineering fresher",
     role: "Graduate Engineer Trainee",
@@ -208,6 +210,7 @@ export const TRANSITION_EXAMPLES: ResumeExample[] = [
   {
     slug: "career-change",
     category: "career-change",
+    level: "experienced",
     title: "Career Change Resume Example",
     shortTitle: "Career change",
     role: "Instructional Designer",
@@ -310,6 +313,7 @@ export const TRANSITION_EXAMPLES: ResumeExample[] = [
   {
     slug: "career-gap",
     category: "career-change",
+    level: "experienced",
     title: "Returning After a Career Break: Resume Example",
     shortTitle: "Returning after a break",
     role: "Marketing Manager",

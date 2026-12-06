@@ -5,6 +5,7 @@ export const BUSINESS_EXAMPLES: ResumeExample[] = [
   {
     slug: "business-analyst",
     category: "business",
+    level: "experienced",
     title: "Business Analyst Resume Example",
     shortTitle: "Business analyst",
     role: "Business Analyst",
@@ -100,6 +101,7 @@ export const BUSINESS_EXAMPLES: ResumeExample[] = [
   {
     slug: "project-manager",
     category: "business",
+    level: "senior",
     title: "Project Manager Resume Example",
     shortTitle: "Project manager",
     role: "Project Manager",
@@ -199,6 +201,7 @@ export const BUSINESS_EXAMPLES: ResumeExample[] = [
   {
     slug: "financial-analyst",
     category: "finance",
+    level: "experienced",
     title: "Financial Analyst Resume Example",
     shortTitle: "Financial analyst",
     role: "Financial Analyst",

@@ -5,6 +5,10 @@ import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
 import { withAlpha } from "../shared/colorPalette";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#0e7490";
 
@@ -16,13 +20,13 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     // the banner is a normal-flow child (not absolutely positioned like the
     // sidebar templates), so page-level top padding would push it away
     // from page 1's true top edge, breaking its full-bleed look.
-    page: { fontFamily: "Helvetica", fontSize: 9.5, color: "#1f2937", paddingBottom: 40 },
+    page: { fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#1f2937", paddingBottom: 40 },
     banner: {
       backgroundColor: accent,
       paddingVertical: 24,
       paddingHorizontal: 40,
     },
-    name: { fontSize: 21, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+    name: { fontSize: 21, fontFamily: ["Helvetica-Bold", "Lato-Bold"], color: "#ffffff" },
     headline: { fontSize: 10.5, marginTop: 3, color: "#ffffff", opacity: 0.9 },
     contactRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 8, gap: 10 },
     contactItem: { fontSize: 8.5, color: "#ffffff" },
@@ -35,7 +39,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 9.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 0.75,
       color: accent,
@@ -53,7 +57,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: "#777777" },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -61,7 +65,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1 },
   };
 }

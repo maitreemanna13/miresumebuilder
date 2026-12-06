@@ -5,6 +5,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "python-developer",
     category: "software",
+    level: "experienced",
     title: "Python Developer Resume Example",
     shortTitle: "Python developer",
     role: "Python Developer",
@@ -104,6 +105,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "java-developer",
     category: "software",
+    level: "experienced",
     title: "Java Developer Resume Example",
     shortTitle: "Java developer",
     role: "Java Developer",
@@ -199,6 +201,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "full-stack-developer",
     category: "software",
+    level: "experienced",
     title: "Full Stack Developer Resume Example",
     shortTitle: "Full stack developer",
     role: "Full Stack Developer",
@@ -294,6 +297,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "devops-engineer",
     category: "software",
+    level: "experienced",
     title: "DevOps Engineer Resume Example",
     shortTitle: "DevOps engineer",
     role: "DevOps Engineer",
@@ -393,6 +397,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "aws-solutions-architect",
     category: "software",
+    level: "senior",
     title: "AWS Solutions Architect Resume Example",
     shortTitle: "AWS solutions architect",
     role: "AWS Solutions Architect",
@@ -492,6 +497,7 @@ export const SOFTWARE_EXAMPLES: ResumeExample[] = [
   {
     slug: "engineering-manager",
     category: "software",
+    level: "manager",
     title: "Engineering Manager Resume Example",
     shortTitle: "Engineering manager",
     role: "Engineering Manager",

@@ -5,6 +5,7 @@ export const DATA_EXAMPLES: ResumeExample[] = [
   {
     slug: "data-engineer",
     category: "data",
+    level: "experienced",
     title: "Data Engineer Resume Example",
     shortTitle: "Data engineer",
     role: "Data Engineer",
@@ -100,6 +101,7 @@ export const DATA_EXAMPLES: ResumeExample[] = [
   {
     slug: "senior-data-engineer",
     category: "data",
+    level: "senior",
     title: "Senior Data Engineer Resume Example",
     shortTitle: "Senior data engineer",
     role: "Senior Data Engineer",
@@ -196,6 +198,7 @@ export const DATA_EXAMPLES: ResumeExample[] = [
   {
     slug: "data-architect",
     category: "data",
+    level: "senior",
     title: "Data Architect Resume Example",
     shortTitle: "Data architect",
     role: "Data Architect",
@@ -292,6 +295,7 @@ export const DATA_EXAMPLES: ResumeExample[] = [
   {
     slug: "databricks-engineer",
     category: "data",
+    level: "experienced",
     title: "Databricks Engineer Resume Example",
     shortTitle: "Databricks engineer",
     role: "Databricks Data Engineer",
@@ -391,6 +395,7 @@ export const DATA_EXAMPLES: ResumeExample[] = [
   {
     slug: "data-scientist",
     category: "data",
+    level: "experienced",
     title: "Data Scientist Resume Example",
     shortTitle: "Data scientist",
     role: "Data Scientist",

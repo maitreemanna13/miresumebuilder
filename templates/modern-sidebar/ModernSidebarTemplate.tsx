@@ -7,6 +7,10 @@ import { SkillsList } from "../shared/SkillsList";
 import { formatDateRange } from "../shared/formatDateRange";
 import { PhotoOrPlaceholder } from "../shared/PhotoOrPlaceholder";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#2b3a55";
 
@@ -17,7 +21,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     // gives every generated page consistent top/bottom margins. Horizontal
     // stays 0 here so the sidebar's colored panel can bleed to the true
     // left/right edges.
-    page: { fontFamily: "Helvetica", fontSize: 9.5, color: "#1a1a1a", paddingVertical: 28 },
+    page: { fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#1a1a1a", paddingVertical: 28 },
     // A normal-flow row (not `position: absolute` + `fixed`) — the sidebar
     // (photo/contact/skills) is only meant to appear once, on whichever
     // page it naturally falls on. An absolutely positioned `fixed` sidebar
@@ -31,12 +35,12 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     },
     main: { flex: 1, paddingHorizontal: 28 },
     photo: { width: 70, height: 70, borderRadius: 35, marginBottom: 12, objectFit: "cover" },
-    name: { fontSize: 18, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+    name: { fontSize: 18, fontFamily: ["Helvetica-Bold", "Lato-Bold"], color: "#ffffff" },
     headline: { fontSize: 10, marginTop: 3, color: "#c9d2e3" },
     contactItem: { fontSize: 8.5, color: "#dde3f0", marginBottom: 4 },
     sidebarSectionTitle: {
       fontSize: 9.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: "#ffffff",
@@ -48,7 +52,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 10.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: accent,
@@ -61,7 +65,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: "#777777" },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -69,13 +73,13 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "column", marginBottom: 6 },
-    skillGroupLabel: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: "#c9d2e3", marginBottom: 2 },
+    skillGroupLabel: { fontSize: 8.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"], color: "#c9d2e3", marginBottom: 2 },
     skillGroupItems: { fontSize: 8.5, color: "#ffffff", lineHeight: 1.4 },
 
     // Stacked (not side-by-side) — the shared itemHeaderRow contract style
     // lays title/date out in a row, which collides in this narrow sidebar.
     sideItemBlock: { marginBottom: 6 },
-    sideItemTitle: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: "#ffffff", lineHeight: 1.3 },
+    sideItemTitle: { fontSize: 8.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"], color: "#ffffff", lineHeight: 1.3 },
     sideItemMeta: { fontSize: 8, color: "#dde3f0", marginTop: 1 },
   };
 }

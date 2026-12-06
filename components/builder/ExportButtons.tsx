@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useResumeStore } from "@/store/resumeStore";
 import { TipJarToast } from "./TipJarToast";
 import { track } from "@/lib/analytics";
+import { presentSamples, unchangedSamples } from "@/lib/exampleDraft";
+import { ExampleExportCheck } from "./ExampleExportCheck";
 
 type ExportFormat = "pdf" | "docx";
 
@@ -14,6 +16,21 @@ export function ExportButtons() {
   const selectedTemplateId = useResumeStore((s) => s.selectedTemplateId);
   const selectedAccentColor = useResumeStore((s) => s.selectedAccentColor);
   const paperSize = useResumeStore((s) => s.paperSize);
+  const exampleOrigin = useResumeStore((s) => s.exampleOrigin);
+  const exampleAccuracyConfirmed = useResumeStore((s) => s.exampleAccuracyConfirmed);
+  const confirmExampleAccuracy = useResumeStore((s) => s.confirmExampleAccuracy);
+  // The format waiting on the example-draft accuracy check, if it is open.
+  const [checking, setChecking] = useState<ExportFormat | null>(null);
+  // A resume still built from an example (undo or a new resume clears it).
+  const fromExample = exampleOrigin && presentSamples(exampleOrigin, resume) > 0 ? exampleOrigin : null;
+
+  function requestExport(format: ExportFormat) {
+    if (fromExample && !exampleAccuracyConfirmed) {
+      setChecking(format);
+      return;
+    }
+    void handleExport(format);
+  }
   const [loading, setLoading] = useState<ExportFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showTipJar, setShowTipJar] = useState(false);
@@ -59,7 +76,7 @@ export function ExportButtons() {
       // Revoking synchronously can cancel the download in some browsers
       // (notably Safari) before it has started reading the blob.
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      track("export_succeeded", { format, template: selectedTemplateId });
+      track("export_succeeded", { format, template: selectedTemplateId, example: fromExample?.slug });
       setShowTipJar(true);
     } catch (err) {
       track("export_failed", { format });
@@ -75,7 +92,7 @@ export function ExportButtons() {
     <div className="flex items-center gap-2">
       <button
         type="button"
-        onClick={() => handleExport("pdf")}
+        onClick={() => requestExport("pdf")}
         disabled={loading !== null}
         title={isNearEmpty ? "Add your name in the Contact tab first" : undefined}
         className="rounded-md bg-plum px-3 py-1.5 font-display text-sm font-semibold text-on-plum transition-colors hover:bg-plum-hover disabled:opacity-50"
@@ -84,7 +101,7 @@ export function ExportButtons() {
       </button>
       <button
         type="button"
-        onClick={() => handleExport("docx")}
+        onClick={() => requestExport("docx")}
         disabled={loading !== null}
         title={isNearEmpty ? "Add your name in the Contact tab first" : undefined}
         className="rounded-md border border-line px-3 py-1.5 font-display text-sm font-medium text-ink transition-colors hover:bg-hover disabled:opacity-50"
@@ -95,6 +112,21 @@ export function ExportButtons() {
         <span className="text-xs text-red-600">{error}</span>
       ) : isNearEmpty ? (
         <span className="text-xs text-amber-600">Add your name before exporting</span>
+      ) : null}
+      {checking && fromExample ? (
+        <ExampleExportCheck
+          exampleTitle={fromExample.title}
+          unchanged={unchangedSamples(fromExample, resume)}
+          formatLabel={checking === "pdf" ? "PDF" : "Word"}
+          onClose={() => setChecking(null)}
+          onConfirm={() => {
+            const format = checking;
+            confirmExampleAccuracy();
+            setChecking(null);
+            track("example_accuracy_confirmed", { example: fromExample.slug });
+            void handleExport(format);
+          }}
+        />
       ) : null}
       {showTipJar ? <TipJarToast onClose={() => setShowTipJar(false)} /> : null}
     </div>

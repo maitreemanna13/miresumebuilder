@@ -20,7 +20,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     // gives every generated page consistent top/bottom margins. Horizontal
     // stays 0 here so the sidebar's colored panel can bleed to the true
     // left/right edges.
-    page: { fontFamily: "Crimson Text", fontSize: 10.5, color: "#242424", paddingVertical: 30 },
+    page: { fontFamily: ["Crimson Text", "Lato"], fontSize: 10.5, color: "#242424", paddingVertical: 30 },
     // A normal-flow row (not `position: absolute` + `fixed`) — the sidebar
     // (photo/contact/skills) is only meant to appear once, on whichever
     // page it naturally falls on. An absolutely positioned `fixed` sidebar
@@ -34,12 +34,12 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       padding: 22,
     },
     photo: { width: 72, height: 72, borderRadius: 36, marginBottom: 12, objectFit: "cover" },
-    name: { fontSize: 20, fontFamily: "Crimson Text-Bold", color: "#1a1a1a" },
-    headline: { fontSize: 11, marginTop: 3, fontFamily: "Crimson Text-Italic", color: accent },
+    name: { fontSize: 20, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], color: "#1a1a1a" },
+    headline: { fontSize: 11, marginTop: 3, fontFamily: ["Crimson Text-Italic", "Lato"], color: accent },
     contactItem: { fontSize: 9, color: "#f0ece0", marginBottom: 4 },
     sidebarSectionTitle: {
       fontSize: 10.5,
-      fontFamily: "Crimson Text-Bold",
+      fontFamily: ["Crimson Text-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: "#ffffff",
@@ -51,7 +51,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 12,
-      fontFamily: "Crimson Text-Bold",
+      fontFamily: ["Crimson Text-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: accent,
@@ -64,21 +64,21 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 11, fontFamily: "Crimson Text-Bold" },
-    itemSubtitle: { fontSize: 10, fontFamily: "Crimson Text-Italic", marginTop: 1 },
+    itemTitle: { fontSize: 11, fontFamily: ["Crimson Text-Bold", "Lato-Bold"] },
+    itemSubtitle: { fontSize: 10, fontFamily: ["Crimson Text-Italic", "Lato"], marginTop: 1 },
     itemMeta: { fontSize: 9, color: "#666666" },
     paragraph: { fontSize: 10.5, lineHeight: 1.5 },
     bulletRow: { flexDirection: "row", marginTop: 2, paddingLeft: 4 },
     bulletDot: { width: 10, fontSize: 10, color: accent },
     bulletText: { flex: 1, fontSize: 10.5, lineHeight: 1.4 },
     skillGroupRow: { flexDirection: "column", marginBottom: 6 },
-    skillGroupLabel: { fontSize: 9, fontFamily: "Crimson Text-Bold", color: "#f0ece0", marginBottom: 2 },
+    skillGroupLabel: { fontSize: 9, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], color: "#f0ece0", marginBottom: 2 },
     skillGroupItems: { fontSize: 9, color: "#ffffff", lineHeight: 1.4 },
 
     // Stacked (not side-by-side) — the shared itemHeaderRow contract style
     // lays title/date out in a row, which collides in this narrow sidebar.
     sideItemBlock: { marginBottom: 6 },
-    sideItemTitle: { fontSize: 9, fontFamily: "Crimson Text-Bold", color: "#ffffff", lineHeight: 1.3 },
+    sideItemTitle: { fontSize: 9, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], color: "#ffffff", lineHeight: 1.3 },
     sideItemMeta: { fontSize: 8.5, color: "#f0ece0", marginTop: 1 },
   };
 }

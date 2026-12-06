@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased — `feature/profession-examples`
+
+### Profession-based resume examples, phase 1
+- **17 new examples (45 in total):** civil engineer, civil engineer fresher, mechanical engineer,
+  mechanical engineer fresher, electrical engineer, construction project manager, quantity
+  surveyor, quality engineer, production supervisor, pharmacist, bank relationship manager,
+  office administrator, store manager, logistics coordinator, legal associate, graphic designer
+  and electrician. All 28 existing examples and their URLs are unchanged.
+- **Experience levels and industries:** every example has a level (fresher, experienced,
+  senior, manager). Industries were split out (core engineering, construction, manufacturing,
+  healthcare, education, HR, sales and marketing, admin, retail, logistics, legal, creative,
+  customer service, skilled trades). New examples carry training, awards, career-stage advice
+  and FAQs.
+- **Use this example:** opens the example as an editable draft in its recommended template,
+  with the sample person's fictional contact details. It is free and makes no AI call. If the
+  browser already holds a resume, a dialog asks before replacing it, and Undo brings it back.
+  Fresher drafts put Education and Projects before Experience.
+- **Guided personalisation in the editor:** a panel says the content is fictional and tracks
+  six steps (contact, summary, skills, employment, education and certifications, review), with
+  a count of sample fields left. Fields still holding sample text are outlined in amber.
+- **Check before download:** the first download of an example-based resume lists any sample
+  fields left and asks the user to confirm the resume is accurate. The cover letter download
+  warns if the letterhead still holds the sample person's contact details.
+- **Examples library redesign:** search, an industry filter, level filters, groups (popular,
+  freshers, recently added, career change and restart, then each industry), and cards with a
+  real preview image plus Preview and Use buttons.
+- **Example pages:** a level label, Preview and Use buttons, sections for career-stage advice
+  and FAQs (with FAQPage structured data), and the example's training and awards.
+- **Homepage:** a "Start with a resume written for your profession" section with nine popular
+  professions and a "Browse All Resume Examples" button. It replaces the list of example links.
+  The hero is unchanged.
+- **Analytics (no personal data):** example views, previews, Use clicks, drafts created, search
+  words (letters only, with the result count), filters, accuracy confirmations and downloads
+  from example drafts.
+- **Preview images:** `npm run examples:render` draws each example with its template into
+  `public/examples/`. `npm run check:templates` now also checks examples: unique slugs, valid
+  related links and templates, and that every preview image exists.
+- **Fix — ₹ sign in PDFs:** templates using Times, Helvetica or Crimson Text printed a broken
+  glyph instead of ₹, in downloads and in the live preview. Lato now fills in missing glyphs.
+  This also applies to the cover letter designs.
+
 ## Unreleased — `feature/jd-char-counter`
 
 - **Character counter on every job description box:** Tailor to a job posting, the keyword

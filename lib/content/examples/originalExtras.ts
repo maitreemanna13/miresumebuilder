@@ -4,6 +4,8 @@ import type { ExampleExtras } from "./types";
 export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
   "software-engineer": {
     category: "software",
+    level: "experienced",
+    popular: true,
     sampleName: "Arjun Mehta",
     guidance: [
       {
@@ -53,6 +55,7 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
   },
   "data-analyst": {
     category: "data",
+    level: "experienced",
     sampleName: "Sneha Kulkarni",
     guidance: [
       {
@@ -102,6 +105,8 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
   },
   fresher: {
     category: "early-career",
+    level: "fresher",
+    popular: true,
     sampleName: "Priya Deshmukh",
     guidance: [
       {
@@ -150,7 +155,9 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["engineering-fresher", "mba-fresher", "accountant"],
   },
   nurse: {
-    category: "healthcare-education",
+    category: "healthcare",
+    level: "experienced",
+    popular: true,
     sampleName: "Divya Thomas",
     previousExperience: {
       role: "Staff Nurse — Medical-Surgical Ward",
@@ -215,7 +222,9 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["teacher", "customer-support", "career-gap"],
   },
   teacher: {
-    category: "healthcare-education",
+    category: "education",
+    level: "experienced",
+    popular: true,
     sampleName: "Kavita Sharma",
     certifications: [{ name: "Central Teacher Eligibility Test (CTET)", issuer: "CBSE", year: "2019" }],
     guidance: [
@@ -265,7 +274,9 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["nurse", "career-gap", "fresher"],
   },
   "sales-executive": {
-    category: "people-service",
+    category: "sales-marketing",
+    level: "experienced",
+    popular: true,
     sampleName: "Rohan Malhotra",
     guidance: [
       {
@@ -314,7 +325,8 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["digital-marketing", "customer-support", "mba-fresher"],
   },
   "digital-marketing": {
-    category: "people-service",
+    category: "sales-marketing",
+    level: "experienced",
     sampleName: "Neha Iyer",
     guidance: [
       {
@@ -364,6 +376,8 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
   },
   accountant: {
     category: "finance",
+    level: "experienced",
+    popular: true,
     sampleName: "Suresh Patel",
     certifications: [{ name: "GST Practitioner course", issuer: "Example Institute of Taxation", year: "2021" }],
     guidance: [
@@ -413,7 +427,8 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["financial-analyst", "fresher", "mba-fresher"],
   },
   "customer-support": {
-    category: "people-service",
+    category: "customer-service",
+    level: "experienced",
     sampleName: "Meera Pillai",
     guidance: [
       {
@@ -462,7 +477,8 @@ export const ORIGINAL_EXTRAS: Record<string, ExampleExtras> = {
     related: ["sales-executive", "hr-recruiter", "career-change"],
   },
   "hr-recruiter": {
-    category: "people-service",
+    category: "hr",
+    level: "experienced",
     sampleName: "Aditi Banerjee",
     guidance: [
       {

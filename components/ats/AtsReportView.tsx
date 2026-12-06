@@ -160,7 +160,7 @@ export function AtsReportView({ inBuilder = false }: { inBuilder?: boolean }) {
     // replaceResume snapshots the current resume, so the store's undo
     // restores it exactly.
     const next = fix.autoFix === "sort-experience" ? sortExperienceNewestFirst(resume) : normalizeDates(resume);
-    replaceResume(next);
+    replaceResume(next, { keepExampleOrigin: true });
     // A year on its own ("2018") can't be converted without inventing a
     // month — say so rather than leaving the user wondering why the check
     // still warns.

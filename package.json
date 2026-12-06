@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "showcase:render": "node --import ./scripts/ts/register.mjs scripts/showcase/render.mjs",
+    "examples:render": "node --import ./scripts/ts/register.mjs scripts/examples/render.mjs",
     "check:templates": "node --import ./scripts/ts/register.mjs scripts/check-templates.mjs",
     "postinstall": "prisma generate"
   },

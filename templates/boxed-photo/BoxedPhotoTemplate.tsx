@@ -13,10 +13,10 @@ const DEFAULT_ACCENT = "#475569";
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
-    page: { padding: 40, fontFamily: "Helvetica", fontSize: 9.5, color: "#1f2937" },
+    page: { padding: 40, fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#1f2937" },
     header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 16 },
     headerText: { flex: 1 },
-    name: { fontSize: 21, fontFamily: "Helvetica-Bold" },
+    name: { fontSize: 21, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     headline: { fontSize: 10.5, marginTop: 3, color: accent },
     contactRow: { marginTop: 8 },
     contactItem: { fontSize: 8.5, color: "#555555", marginBottom: 3 },
@@ -27,7 +27,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     sectionTitle: {
       alignSelf: "flex-start",
       fontSize: 8.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 0.75,
       color: "#ffffff",
@@ -43,7 +43,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: "#777777" },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -51,7 +51,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1 },
   };
 }

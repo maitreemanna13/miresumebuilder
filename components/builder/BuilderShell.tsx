@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   DndContext,
   closestCenter,
@@ -56,6 +56,9 @@ import { ColorPicker } from "./ColorPicker";
 import { AIPanel } from "./ai/AIPanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { EditorToolbar } from "./EditorToolbar";
+import { ExampleDraftPanel } from "./ExampleDraftPanel";
+import { SampleValuesContext } from "@/components/ui/sampleHighlight";
+import { sampleValueSet, unchangedSamples } from "@/lib/exampleDraft";
 import { AtsReportView } from "@/components/ats/AtsReportView";
 import { JobMatchView, PENDING_JD_KEY } from "@/components/ats/JobMatchView";
 import { useResumeStore } from "@/store/resumeStore";
@@ -242,8 +245,13 @@ function SectionAccordion({ open, onToggle }: { open: EditorSectionId | null; on
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  // Bring a newly opened section's header to the top of the panel.
+  // Bring a newly opened section's header to the top of the panel. Not on
+  // first load: the panel starts at the top, where the example-draft guide
+  // (if any) sits above the sections.
+  const lastOpen = useRef(open);
   useEffect(() => {
+    if (lastOpen.current === open) return;
+    lastOpen.current = open;
     if (open) headerRefs.current[open]?.scrollIntoView({ block: "start" });
   }, [open]);
 
@@ -324,6 +332,14 @@ export function BuilderShell() {
   const setPreviewMode = useEditorUiStore((s) => s.setPreviewMode);
   const mobileTab = useEditorUiStore((s) => s.mobileTab);
   const setMobileTab = useEditorUiStore((s) => s.setMobileTab);
+  const exampleOrigin = useResumeStore((s) => s.exampleOrigin);
+  const resume = useResumeStore((s) => s.resume);
+  // Sample text from a resume example that is still on the resume; the
+  // form fields holding it are marked until the user replaces it.
+  const sampleValues = useMemo(
+    () => (exampleOrigin ? sampleValueSet(unchangedSamples(exampleOrigin, resume)) : null),
+    [exampleOrigin, resume]
+  );
 
   // ?section=ai (e.g. "Fix with AI" from the ATS checker page) opens the assistant.
   useEffect(() => {
@@ -388,7 +404,10 @@ export function BuilderShell() {
             mobileTab === "edit" ? "flex" : "hidden"
           } ${previewMode ? "md:hidden" : "md:flex"}`}
         >
-          <SectionAccordion open={open} onToggle={(id) => setOpen((cur) => (cur === id ? null : id))} />
+          <ExampleDraftPanel />
+          <SampleValuesContext.Provider value={sampleValues}>
+            <SectionAccordion open={open} onToggle={(id) => setOpen((cur) => (cur === id ? null : id))} />
+          </SampleValuesContext.Provider>
         </aside>
 
         {/* Centre: live preview */}

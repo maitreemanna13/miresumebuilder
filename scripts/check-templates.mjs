@@ -15,6 +15,7 @@ const { TEMPLATE_NAMES, TEMPLATE_LIST, FIXED_COLOUR_TEMPLATES } = await import("
 const { TEMPLATE_CATALOG, getTemplateMeta } = await import("@/templates/catalog");
 const { ACCENT_COLORS } = await import("@/templates/shared/colorPalette");
 const { RESUME_EXAMPLES } = await import("@/lib/content/resumeExamples");
+const { EXAMPLE_IMAGE_WIDTHS, exampleImage } = await import("@/lib/content/exampleImages");
 const { SIGNATURE_COLLECTIONS, SHOWCASE_IMAGE_WIDTHS, showcaseImageName } = await import("@/lib/content/signatureCollection");
 
 const problems = [];
@@ -57,8 +58,21 @@ for (const c of SIGNATURE_COLLECTIONS) {
   }
 }
 
+// Resume examples: unique slugs, real related links and templates, preview images.
+const seenSlugs = new Set();
+for (const e of RESUME_EXAMPLES) {
+  if (seenSlugs.has(e.slug)) fail(`example ${e.slug}: duplicate slug.`);
+  seenSlugs.add(e.slug);
+  for (const r of e.related) if (!examples.has(r)) fail(`example ${e.slug}: related "${r}" isn't an example.`);
+  for (const t of e.templates) if (!TEMPLATE_NAMES[t]) fail(`example ${e.slug}: unknown template "${t}".`);
+  if (e.templates.every((t) => getTemplateMeta(t).photo)) fail(`example ${e.slug}: needs a recommended template without a photo slot.`);
+  for (const w of EXAMPLE_IMAGE_WIDTHS) {
+    if (!existsSync(ROOT + "public" + exampleImage(e.slug, w))) fail(`example ${e.slug}: missing preview image (run npm run examples:render -- ${e.slug}).`);
+  }
+}
+
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ ${TEMPLATES.length} templates in step with the registry; ${featured.size} showcase templates valid.`);
+console.log(`✓ ${TEMPLATES.length} templates in step with the registry; ${featured.size} showcase templates valid; ${RESUME_EXAMPLES.length} resume examples valid.`);

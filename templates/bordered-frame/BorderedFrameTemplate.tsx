@@ -4,6 +4,10 @@ import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#27272a";
 
@@ -14,7 +18,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     page: {
       padding: 30,
       border: `3pt solid ${accent}`,
-      fontFamily: "Times-Roman",
+      fontFamily: ["Times-Roman", "Lato"],
       fontSize: 10,
       color: "#1a1a1a",
     },
@@ -22,7 +26,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     header: { marginBottom: 14, alignItems: "center", textAlign: "center" },
     name: {
       fontSize: 21,
-      fontFamily: "Times-Bold",
+      fontFamily: ["Times-Bold", "Lato-Bold"],
       letterSpacing: 1.5,
       textTransform: "uppercase",
     },
@@ -39,7 +43,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 11,
-      fontFamily: "Times-Bold",
+      fontFamily: ["Times-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1.5,
       color: accent,
@@ -52,7 +56,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10.5, fontFamily: "Times-Bold" },
+    itemTitle: { fontSize: 10.5, fontFamily: ["Times-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9.5, fontStyle: "italic", marginTop: 1 },
     itemMeta: { fontSize: 9, color: "#555555" },
     paragraph: { fontSize: 10, lineHeight: 1.45 },
@@ -60,7 +64,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 10, fontSize: 10, color: accent },
     bulletText: { flex: 1, fontSize: 10, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 10, fontFamily: "Times-Bold" },
+    skillGroupLabel: { fontSize: 10, fontFamily: ["Times-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 10, flex: 1 },
   };
 }

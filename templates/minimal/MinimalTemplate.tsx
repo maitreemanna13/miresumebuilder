@@ -4,23 +4,27 @@ import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const rawStyles: SectionStyleContract & Record<string, Style> = {
   page: {
     padding: 48,
-    fontFamily: "Helvetica",
+    fontFamily: ["Helvetica", "Lato"],
     fontSize: 10,
     color: "#222222",
   },
   header: { marginBottom: 20 },
-  name: { fontSize: 22, fontFamily: "Helvetica" },
+  name: { fontSize: 22, fontFamily: ["Helvetica", "Lato"] },
   headline: { fontSize: 11, marginTop: 3, color: "#666666" },
   contactRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 10, gap: 10 },
   contactItem: { fontSize: 9, color: "#666666" },
 
   sectionTitle: {
     fontSize: 10,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: ["Helvetica-Bold", "Lato-Bold"],
     textTransform: "uppercase",
     letterSpacing: 2,
     marginTop: 16,
@@ -33,7 +37,7 @@ const rawStyles: SectionStyleContract & Record<string, Style> = {
     justifyContent: "space-between",
     alignItems: "flex-start",
   },
-  itemTitle: { fontSize: 10.5, fontFamily: "Helvetica-Bold" },
+  itemTitle: { fontSize: 10.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
   itemSubtitle: { fontSize: 9.5, color: "#555555", marginTop: 1 },
   itemMeta: { fontSize: 9, color: "#888888" },
   paragraph: { fontSize: 10, lineHeight: 1.5, color: "#333333" },
@@ -41,7 +45,7 @@ const rawStyles: SectionStyleContract & Record<string, Style> = {
   bulletDot: { width: 10, fontSize: 10, color: "#999999" },
   bulletText: { flex: 1, fontSize: 10, lineHeight: 1.4 },
   skillGroupRow: { flexDirection: "row", marginBottom: 3 },
-  skillGroupLabel: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+  skillGroupLabel: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
   skillGroupItems: { fontSize: 10, flex: 1, color: "#333333" },
 };
 

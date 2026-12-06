@@ -121,7 +121,7 @@ export function showcaseResume(slug: string): Resume {
       ...base.certifications,
       ...(extras?.certifications ?? []).map((c, i) => ({ id: `sc-${slug}-${i}`, name: c.name, issuer: c.issuer, date: c.date })),
     ],
-    awards: (extras?.awards ?? []).map((a, i) => ({ id: `sa-${slug}-${i}`, ...a })),
+    awards: [...base.awards, ...(extras?.awards ?? []).map((a, i) => ({ id: `sa-${slug}-${i}`, ...a }))],
     languages: (extras?.languages ?? []).map(([name, proficiency], i) => ({ id: `sl-${slug}-${i}`, name, proficiency })),
   };
 }
