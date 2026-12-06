@@ -10,10 +10,13 @@ import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { track } from "@/lib/analytics";
 import { IntentLink } from "@/components/site/IntentLink";
 
-// Only features that exist are linked. Add "Cover Letter" here once the
-// cover-letter builder ships.
+// Only features that exist are linked.
+// The editors load the PDF engine, so their links prefetch only on intent
+// (hover, focus, touch) rather than whenever the header is on screen.
+const HEAVY_ROUTES = new Set(["/build", "/cover-letter"]);
 const NAV = [
   { href: "/build", label: "Resume Builder" },
+  { href: "/cover-letter", label: "Cover Letter" },
   { href: "/resume-templates", label: "Templates" },
   { href: "/ats-resume-checker", label: "ATS Checker" },
   { href: "/resume-examples", label: "Resume Examples" },
@@ -49,7 +52,7 @@ export function SiteHeader() {
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href);
-            const NavLink = item.href === "/build" ? IntentLink : Link;
+            const NavLink = HEAVY_ROUTES.has(item.href) ? IntentLink : Link;
             return (
               <NavLink
                 key={item.href}
@@ -110,7 +113,7 @@ export function SiteHeader() {
       {open ? (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line bg-page px-4 pb-5 pt-2 lg:hidden">
           {NAV.map((item) => {
-            const NavLink = item.href === "/build" ? IntentLink : Link;
+            const NavLink = HEAVY_ROUTES.has(item.href) ? IntentLink : Link;
             return (
               <NavLink
                 key={item.href}

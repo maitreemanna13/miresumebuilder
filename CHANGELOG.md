@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased — `feature/cover-letters`
+
+### Cover letter builder (Phase 5)
+Phase 5 was narrowed to cover letters. The ATS checker and job matching already existed, and the
+customer dashboard, multiple resumes and job-specific versions were left out at the owner's
+request.
+
+- **New editor at `/cover-letter`.** Fill in the job, recipient and the letter itself, with a
+  live preview, Undo/Redo, and saving in the browser (key `cover-letter:v1`; the resume's own
+  saved data is untouched). It works on mobile with Edit and Preview tabs.
+- **Shared with the resume.** The sender's name and contact details are the resume's, and editing
+  them on either page updates both. An invalid email or link in the resume is left off the letter
+  instead of blocking the download.
+- **Four designs: Classic, Modern, Elegant and Minimal.**
+  - By default the design matches the resume template's style (traditional → Classic,
+    creative → Elegant, otherwise Modern), and the colour matches the resume's.
+  - "Match my resume again" undoes any manual choice.
+  - The Modern band switches to dark text on light accent colours.
+- **Downloads:** PDF, drawn from the same react-pdf document as the preview, and an editable Word
+  file. Both go through `/api/export/cover-letter`, with the same rules as resume downloads:
+  sign-in required and each download counted.
+- **AI assistance** (`/api/cover-letter`, 1 credit each, refunded on failure):
+  - Write or rewrite the whole letter from the resume, the job title and an optional job
+    description.
+  - Improve one paragraph: Shorter, More confident, More formal, Warmer, or a custom instruction.
+  - The prompt allows only facts from the resume and treats the job description as untrusted
+    reference text. Tested with a job description containing a planted instruction: it was
+    ignored.
+  - Every AI change can be undone.
+- **Links:** "Cover Letter" in the site header (prefetched only on hover, focus or touch, like the
+  resume editor, so other pages don't load the PDF engine), and a "Cover letter" button in the
+  resume editor's toolbar.
+- The pricing FAQ now lists the cover letter AI costs.
+
+### Fix
+- **The resume AI assistant no longer sends the profile photo to the model.** A photo can be up to
+  400 KB of base64 that the model can't use, costing tens of thousands of tokens per request.
+
 ## Unreleased — `feature/hero-stardust`
 
 ### Homepage hero: Signature Rose Stardust background

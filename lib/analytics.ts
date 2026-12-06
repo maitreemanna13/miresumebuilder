@@ -27,6 +27,9 @@ export type FunnelEvent =
   | "ai_quick_action"
   | "ai_accepted"
   | "ai_limit_reached"
+  // Cover letters
+  | "cover_letter_opened"
+  | "cover_letter_ai"
   // Export (activation)
   | "export_signin_prompt"
   | "export_succeeded"

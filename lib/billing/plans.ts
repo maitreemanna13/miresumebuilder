@@ -24,6 +24,8 @@ export const AI_CREDIT_COST = {
   // Importing a resume sends the whole document through the model and
   // returns a large structured result — roughly twice a refine's tokens.
   import: 2,
+  // Drafting a cover letter or rewriting one of its paragraphs.
+  coverLetter: 1,
 } as const;
 export type AiAction = keyof typeof AI_CREDIT_COST;
 

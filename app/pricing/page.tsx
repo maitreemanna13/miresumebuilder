@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "What uses AI credits?",
-    a: "Asking the AI to rewrite or tailor your resume uses 1 credit. Reading an uploaded PDF/Word resume uses 2. If an AI action fails on our side, the credit is returned automatically.",
+    a: "Asking the AI to rewrite or tailor your resume uses 1 credit, and so does drafting a cover letter or rewriting one of its paragraphs. Reading an uploaded PDF/Word resume uses 2. If an AI action fails on our side, the credit is returned automatically.",
   },
   {
     q: "Is this a subscription?",
