@@ -21,6 +21,7 @@ import { PricingGrid } from "@/components/billing/PricingGrid";
 import { TrackedLink } from "@/components/site/TrackedLink";
 import { LivePreview } from "@/components/landing/LivePreview";
 import { SignatureSection } from "@/components/landing/SignatureSection";
+import { SignatureStardustBackground } from "@/components/landing/SignatureStardustBackground";
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { isAtsSafe } from "@/templates/catalog";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
@@ -375,7 +376,8 @@ export default function LandingPage() {
 
       <main id="main">
         {/* B. Hero */}
-        <section className="border-b border-line bg-hero" aria-labelledby="hero-title">
+        <section className="relative isolate overflow-hidden border-b border-line bg-hero" aria-labelledby="hero-title">
+          <SignatureStardustBackground />
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:px-8 lg:py-24">
             <div className="max-w-xl">
               <Eyebrow>{BRAND_LINE}</Eyebrow>

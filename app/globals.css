@@ -268,3 +268,158 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Signature Rose Stardust (components/landing/SignatureStardustBackground) ──
+   Decorative hero background. Only transform and opacity animate. */
+.stardust {
+  --sd-p1: #b88a64; /* rose gold */
+  --sd-p2: #c77d9b; /* dusty rose */
+  --sd-p3: #d4ab7e; /* champagne, deepened enough to show on blush */
+  /* g1 and g4 lie under the hero copy: pearl, lighter than the base, so text
+     contrast never drops (muted text has little headroom on --hero). */
+  --sd-g1: rgba(255, 249, 251, 0.9); /* pearl light */
+  --sd-g4: rgba(255, 249, 251, 0.6);
+  --sd-g2: rgba(199, 125, 155, 0.2); /* rose light */
+  --sd-g3: rgba(232, 201, 165, 0.62); /* champagne, behind the editor preview */
+  --sd-spark: #c49a62;
+}
+.dark .stardust {
+  --sd-p1: #e2a0c2; /* glowing pink */
+  --sd-p2: #c77d9b;
+  --sd-p3: #e8c9a5; /* soft gold */
+  --sd-g1: rgba(164, 83, 128, 0.3); /* rose */
+  --sd-g2: rgba(112, 72, 168, 0.24); /* purple */
+  --sd-g4: rgba(112, 72, 168, 0.24); /* purple */
+  --sd-g3: rgba(199, 125, 155, 0.3);
+  --sd-spark: #e8c9a5;
+}
+
+.stardust-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--sd-c) 0%, transparent 65%);
+  animation: stardust-drift ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.stardust-glow-strong {
+  background: radial-gradient(circle, var(--sd-c) 0%, var(--sd-c) 18%, transparent 66%);
+}
+
+/* Brightness varies through the (static) colour, not the animation: keyframes
+   that read CSS variables can't run on the compositor and would cost
+   main-thread work on every frame. */
+/* A cluster is one drifting, fading layer of still particles. */
+.stardust-cluster {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* Longhands on purpose: the CSS minifier turns a shorthand without a name
+     ("animation: linear infinite") into "animation: none", losing "infinite".
+     The name comes from .stardust-d1..4; duration and delay are inline. */
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+.stardust-particle {
+  --sd-tint: color-mix(in srgb, var(--sd-c) var(--sd-a), transparent);
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--sd-tint);
+  box-shadow: 0 0 6px 1px var(--sd-tint);
+}
+.stardust-d1 { animation-name: stardust-float-1; }
+.stardust-d2 { animation-name: stardust-float-2; }
+.stardust-d3 { animation-name: stardust-float-3; }
+.stardust-d4 { animation-name: stardust-float-4; }
+
+.stardust-sparkle {
+  position: absolute;
+  fill: var(--sd-spark);
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--sd-spark));
+  animation: stardust-twinkle ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 639px) {
+  .stardust-wide {
+    display: none;
+  }
+  /* On phones the copy spans the full width, so in light mode every glow
+     must stay lighter than the base: warm pearl (pearl + 15% champagne). */
+  .stardust {
+    --sd-g2: rgba(252, 242, 238, 0.8);
+    --sd-g3: rgba(252, 242, 238, 0.95);
+  }
+}
+
+.stardust[data-paused] * {
+  animation-play-state: paused;
+}
+
+/* Four drift directions: upward, and upward-diagonal either way. */
+@keyframes stardust-float-1 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translate3d(-30px, -150px, 0); opacity: 0; }
+}
+@keyframes stardust-float-2 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translate3d(28px, -120px, 0); opacity: 0; }
+}
+@keyframes stardust-float-3 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translate3d(-8px, -190px, 0); opacity: 0; }
+}
+@keyframes stardust-float-4 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18%, 78% { opacity: 1; }
+  100% { transform: translate3d(45px, -95px, 0); opacity: 0; }
+}
+
+@keyframes stardust-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(7%, 5%, 0) scale(1.14);
+    opacity: 0.8;
+  }
+}
+
+@keyframes stardust-twinkle {
+  0%,
+  55%,
+  100% {
+    transform: scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(1) rotate(18deg);
+    opacity: 0.95;
+  }
+  84% {
+    transform: scale(0.8) rotate(28deg);
+    opacity: 0.55;
+  }
+}
+
+/* Reduced motion: a still composition instead of movement. */
+@media (prefers-reduced-motion: reduce) {
+  .stardust * {
+    animation: none !important;
+  }
+  .stardust-cluster {
+    opacity: 0.8;
+  }
+  .stardust-sparkle {
+    opacity: 0.7;
+  }
+}
