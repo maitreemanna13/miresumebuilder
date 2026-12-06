@@ -5,14 +5,18 @@ import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { renderSectionBody, sectionHasContent } from "../shared/SectionRenderer";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#c1666b";
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
-    page: { padding: 42, fontFamily: "Helvetica", fontSize: 9.5, color: "#242424" },
+    page: { padding: 42, fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#242424" },
     header: { marginBottom: 14 },
-    name: { fontSize: 21, fontFamily: "Helvetica-Bold" },
+    name: { fontSize: 21, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     headline: { fontSize: 10.5, marginTop: 3, color: accent },
     contactRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 8, gap: 12 },
     contactItem: { fontSize: 9, color: "#555555" },
@@ -21,7 +25,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     sectionMarker: { fontSize: 11, color: accent, marginRight: 5 },
     sectionTitle: {
       fontSize: 10,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: "#1a1a1a",
@@ -35,7 +39,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: accent },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -43,7 +47,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1 },
   };
 }

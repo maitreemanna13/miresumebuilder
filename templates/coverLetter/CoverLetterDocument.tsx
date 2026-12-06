@@ -22,13 +22,16 @@ registerResumeFonts();
  * filled in, blank paragraphs dropped).
  */
 
-type Fonts = { regular: string; bold: string; italic: string };
+// Each family lists Lato after it: the built-in PDF fonts (Times, Helvetica)
+// and Crimson Text have no ₹ sign, and react-pdf fills missing glyphs from
+// the next family in the list.
+type Fonts = { regular: string[]; bold: string[]; italic: string[] };
 
 const FONTS: Record<CoverLetterDesignId, Fonts> = {
-  classic: { regular: "Times-Roman", bold: "Times-Bold", italic: "Times-Italic" },
-  modern: { regular: "Helvetica", bold: "Helvetica-Bold", italic: "Helvetica-Oblique" },
-  elegant: { regular: "Crimson Text", bold: "Crimson Text-Bold", italic: "Crimson Text-Italic" },
-  minimal: { regular: "Lato", bold: "Lato-Bold", italic: "Lato" },
+  classic: { regular: ["Times-Roman", "Lato"], bold: ["Times-Bold", "Lato-Bold"], italic: ["Times-Italic", "Lato"] },
+  modern: { regular: ["Helvetica", "Lato"], bold: ["Helvetica-Bold", "Lato-Bold"], italic: ["Helvetica-Oblique", "Lato"] },
+  elegant: { regular: ["Crimson Text", "Lato"], bold: ["Crimson Text-Bold", "Lato-Bold"], italic: ["Crimson Text-Italic", "Lato"] },
+  minimal: { regular: ["Lato"], bold: ["Lato-Bold"], italic: ["Lato"] },
 };
 
 // Crimson Text sets small; nudge it up so every design reads at the same size.

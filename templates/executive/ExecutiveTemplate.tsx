@@ -4,6 +4,10 @@ import type { Style } from "@react-pdf/types";
 import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer, sectionHasContent } from "../shared/SectionRenderer";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#9c7a3c";
 
@@ -11,14 +15,14 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
   return {
     page: {
       padding: 44,
-      fontFamily: "Times-Roman",
+      fontFamily: ["Times-Roman", "Lato"],
       fontSize: 10,
       color: "#1a1a1a",
     },
     header: { marginBottom: 16, alignItems: "center", textAlign: "center" },
     name: {
       fontSize: 22,
-      fontFamily: "Times-Bold",
+      fontFamily: ["Times-Bold", "Lato-Bold"],
       letterSpacing: 3,
       textTransform: "uppercase",
       color: "#2a2a2a",
@@ -35,7 +39,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 11,
-      fontFamily: "Times-Bold",
+      fontFamily: ["Times-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 2.5,
       textAlign: "center",
@@ -53,7 +57,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10.5, fontFamily: "Times-Bold" },
+    itemTitle: { fontSize: 10.5, fontFamily: ["Times-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9.5, fontStyle: "italic", marginTop: 1 },
     itemMeta: { fontSize: 9, color: "#555555" },
     paragraph: { fontSize: 10, lineHeight: 1.45, textAlign: "center" },
@@ -61,7 +65,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 10, fontSize: 10, color: accent },
     bulletText: { flex: 1, fontSize: 10, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2, justifyContent: "center" },
-    skillGroupLabel: { fontSize: 10, fontFamily: "Times-Bold" },
+    skillGroupLabel: { fontSize: 10, fontFamily: ["Times-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 10 },
   };
 }

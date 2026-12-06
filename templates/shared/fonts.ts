@@ -15,8 +15,24 @@ export function registerResumeFonts() {
   if (registered) return;
   registered = true;
 
-  Font.register({ family: "Lato", src: `${FONT_BASE}/Lato-Regular.ttf` });
-  Font.register({ family: "Lato-Bold", src: `${FONT_BASE}/Lato-Bold.ttf` });
+  // Lato is also the fallback for glyphs the built-in fonts and Crimson Text
+  // lack (₹), listed after them in fontFamily. Italic text asks the fallback
+  // for an italic face too, so an upright one is registered for that request;
+  // it only ever draws the odd missing glyph.
+  Font.register({
+    family: "Lato",
+    fonts: [
+      { src: `${FONT_BASE}/Lato-Regular.ttf` },
+      { src: `${FONT_BASE}/Lato-Regular.ttf`, fontStyle: "italic" },
+    ],
+  });
+  Font.register({
+    family: "Lato-Bold",
+    fonts: [
+      { src: `${FONT_BASE}/Lato-Bold.ttf` },
+      { src: `${FONT_BASE}/Lato-Bold.ttf`, fontStyle: "italic" },
+    ],
+  });
 
   Font.register({ family: "Crimson Text", src: `${FONT_BASE}/CrimsonText-Regular.ttf` });
   Font.register({ family: "Crimson Text-Bold", src: `${FONT_BASE}/CrimsonText-Bold.ttf` });

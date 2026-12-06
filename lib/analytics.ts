@@ -11,6 +11,14 @@ export type FunnelEvent =
   | "pricing_view"
   // Journey starts
   | "journey_start"
+  // Resume examples (slugs, filters and search words only; never resume content)
+  | "example_view"
+  | "example_search"
+  | "example_filter"
+  | "example_preview"
+  | "example_use"
+  | "example_draft_created"
+  | "example_accuracy_confirmed"
   // Upload
   | "upload_started"
   | "upload_succeeded"

@@ -1,18 +1,22 @@
 import type { Resume } from "@/lib/schema/resume";
 import { SECTION_IDS } from "@/lib/schema/resume";
+import { getTemplateMeta } from "@/templates/catalog";
 import type { ExampleExtras, ExampleRole, ResumeExample } from "./examples/types";
 import { ORIGINAL_EXTRAS } from "./examples/originalExtras";
 import { DATA_EXAMPLES } from "./examples/data";
 import { SOFTWARE_EXAMPLES } from "./examples/software";
 import { BUSINESS_EXAMPLES } from "./examples/business";
 import { TRANSITION_EXAMPLES } from "./examples/transitions";
+import { ENGINEERING_EXAMPLES } from "./examples/engineering";
+import { INDUSTRY_EXAMPLES } from "./examples/industry";
+import { PROFESSION_EXAMPLES } from "./examples/professions";
 
 // Content for the SEO landing pages at /resume-examples/[slug]. Each entry
 // is also loadable into the builder as a starting draft. All people, roles
 // and figures are illustrative examples — the page says so.
 
-export type { ResumeExample, ExampleCategory } from "./examples/types";
-export { EXAMPLE_CATEGORIES } from "./examples/types";
+export type { ResumeExample, ExampleCategory, ExperienceLevel } from "./examples/types";
+export { EXAMPLE_CATEGORIES, EXPERIENCE_LEVELS } from "./examples/types";
 
 type BaseExample = Omit<ResumeExample, keyof ExampleExtras>;
 
@@ -395,7 +399,19 @@ export const RESUME_EXAMPLES: ResumeExample[] = [
   ...DATA_EXAMPLES,
   ...BUSINESS_EXAMPLES,
   ...TRANSITION_EXAMPLES,
+  ...ENGINEERING_EXAMPLES,
+  ...INDUSTRY_EXAMPLES,
+  ...PROFESSION_EXAMPLES,
 ];
+
+/**
+ * The template an example opens in and is previewed with: its first
+ * recommended template without a photo slot (a sample shouldn't show a
+ * placeholder face).
+ */
+export function exampleTemplateId(e: Pick<ResumeExample, "templates">): string {
+  return e.templates.find((id) => !getTemplateMeta(id).photo) ?? "classic";
+}
 
 export function getResumeExample(slug: string): ResumeExample | undefined {
   return RESUME_EXAMPLES.find((e) => e.slug === slug);
@@ -415,15 +431,31 @@ function toEntry(slug: string, i: number, r: ExampleRole) {
   };
 }
 
-/** Turns an example into a full resume draft the builder can load. */
+/** The sample person's fictional email: first.last@example.com (a domain reserved for examples). */
+export function sampleEmail(e: Pick<ResumeExample, "sampleName">): string {
+  return `${e.sampleName.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, ".")}@example.com`;
+}
+
+/** Fictional phone number used on every example draft. */
+export const SAMPLE_PHONE = "+91 98765 43210";
+
+/**
+ * Turns an example into a full resume draft the builder can load. The draft
+ * carries the example's fictional person and contact details; the editor
+ * flags them (and every other untouched sample field) until they're replaced.
+ */
 export function exampleToResume(e: ResumeExample): Resume {
+  // Freshers lead with education and projects; everyone else with experience.
+  const sectionOrder = e.level === "fresher"
+    ? (["summary", "education", "projects", "experience", "skills", "certifications", "awards", "custom", "languages"] as const)
+    : SECTION_IDS;
   return {
     schemaVersion: 1,
     contact: {
-      fullName: "Your Name",
+      fullName: e.sampleName,
       headline: e.role,
-      email: "you@example.com",
-      phone: "+91 98765 43210",
+      email: sampleEmail(e),
+      phone: SAMPLE_PHONE,
       location: e.experience.location === "Remote" ? "Your City" : e.experience.location,
     },
     summary: e.summary,
@@ -437,16 +469,21 @@ export function exampleToResume(e: ResumeExample): Resume {
         degree: e.education.degree,
         fieldOfStudy: e.education.field,
         endDate: e.education.end,
-        bullets: [],
+        bullets: e.education.detail ? [e.education.detail] : [],
       },
     ],
     skills: e.skills.map((s, i) => ({ id: `sk-${e.slug}-${i}`, label: s.label, items: s.items })),
     projects: (e.projects ?? []).map((p, i) => ({ id: `pr-${e.slug}-${i}`, name: p.name, description: "", bullets: p.bullets, technologies: [] })),
     certifications: (e.certifications ?? []).map((c, i) => ({ id: `ce-${e.slug}-${i}`, name: c.name, issuer: c.issuer, date: c.year })),
-    awards: [],
+    awards: (e.awards ?? []).map((a, i) => ({ id: `aw-${e.slug}-${i}`, name: a.name, issuer: a.issuer, date: a.year, description: a.description })),
     languages: [],
-    customSection: { title: "", items: [] },
-    sectionOrder: [...SECTION_IDS],
+    customSection: e.training?.length
+      ? {
+          title: "Training",
+          items: e.training.map((t, i) => ({ id: `tr-${e.slug}-${i}`, title: t.name, subtitle: t.issuer, date: t.year, bullets: [] })),
+        }
+      : { title: "", items: [] },
+    sectionOrder: [...sectionOrder],
     hiddenSections: [],
   };
 }

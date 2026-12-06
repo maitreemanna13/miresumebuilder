@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { EMPTY_RESUME, normalizeResume, type Resume } from "@/lib/schema/resume";
 import { DEFAULT_PAPER_SIZE, type PaperSize } from "@/lib/paperSize";
+import type { ExampleOrigin } from "@/lib/exampleDraft";
 
 const MAX_HISTORY = 50;
 // Keystrokes closer together than this form one undo step, so Undo
@@ -21,11 +22,22 @@ interface ResumeState {
   /** User-chosen name for this resume (shown in the editor toolbar). "" = derive from the contact name. */
   documentName: string;
   paperSize: PaperSize;
+  /** Set when the resume was started from a resume example; null otherwise. */
+  exampleOrigin: ExampleOrigin | null;
+  /** The user confirmed, before a download, that an example-based resume is accurate. */
+  exampleAccuracyConfirmed: boolean;
 
   setHasHydrated: (value: boolean) => void;
   setResume: (resume: Resume) => void;
   updateResume: (updater: (draft: Resume) => Resume) => void;
-  replaceResume: (resume: Resume) => void;
+  /**
+   * Replaces the whole resume (undoable). A new resume is no longer the
+   * example draft, so the example origin is cleared unless one is given, or
+   * keepExampleOrigin is set for edits to the same resume (e.g. ATS fixes).
+   */
+  replaceResume: (resume: Resume, opts?: { exampleOrigin?: ExampleOrigin; keepExampleOrigin?: boolean }) => void;
+  confirmExampleAccuracy: () => void;
+  clearExampleOrigin: () => void;
   setSelectedTemplateId: (id: string) => void;
   setSelectedAccentColor: (color: string | null) => void;
   setDocumentName: (name: string) => void;
@@ -47,6 +59,8 @@ export const useResumeStore = create<ResumeState>()(
       lastEditAt: 0,
       documentName: "",
       paperSize: DEFAULT_PAPER_SIZE,
+      exampleOrigin: null,
+      exampleAccuracyConfirmed: false,
 
       setHasHydrated: (value) => set({ hasHydrated: value }),
 
@@ -79,10 +93,19 @@ export const useResumeStore = create<ResumeState>()(
           lastEditAt: Date.now(),
         })),
 
-      replaceResume: (resume) => {
+      replaceResume: (resume, opts) => {
         get().snapshotBeforeChange();
-        set({ resume: normalizeResume(resume) });
+        set({
+          resume: normalizeResume(resume),
+          ...(opts?.keepExampleOrigin
+            ? {}
+            : { exampleOrigin: opts?.exampleOrigin ?? null, exampleAccuracyConfirmed: false }),
+        });
       },
+
+      confirmExampleAccuracy: () => set({ exampleAccuracyConfirmed: true }),
+
+      clearExampleOrigin: () => set({ exampleOrigin: null, exampleAccuracyConfirmed: false }),
 
       setSelectedTemplateId: (id) => set({ selectedTemplateId: id }),
 
@@ -127,6 +150,8 @@ export const useResumeStore = create<ResumeState>()(
         selectedAccentColor: state.selectedAccentColor,
         documentName: state.documentName,
         paperSize: state.paperSize,
+        exampleOrigin: state.exampleOrigin,
+        exampleAccuracyConfirmed: state.exampleAccuracyConfirmed,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

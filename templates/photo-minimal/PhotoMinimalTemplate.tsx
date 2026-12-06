@@ -5,22 +5,26 @@ import type { Resume } from "@/lib/schema/resume";
 import { SectionRenderer } from "../shared/SectionRenderer";
 import { PhotoOrPlaceholder } from "../shared/PhotoOrPlaceholder";
 import type { SectionStyleContract } from "../shared/styleContract";
+import { registerResumeFonts } from "../shared/fonts";
+
+// Lato fills in glyphs the built-in fonts lack, such as ₹.
+registerResumeFonts();
 
 const DEFAULT_ACCENT = "#475569";
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
-    page: { padding: 46, fontFamily: "Helvetica", fontSize: 9.5, color: "#242424" },
+    page: { padding: 46, fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#242424" },
     header: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
     photo: { width: 64, height: 64, borderRadius: 32, marginRight: 16, objectFit: "cover" },
-    name: { fontSize: 20, fontFamily: "Helvetica" },
+    name: { fontSize: 20, fontFamily: ["Helvetica", "Lato"] },
     headline: { fontSize: 10.5, marginTop: 2, color: "#666666" },
     contactRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 6, gap: 10 },
     contactItem: { fontSize: 8.5, color: "#666666" },
 
     sectionTitle: {
       fontSize: 9.5,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1.5,
       color: accent,
@@ -33,7 +37,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: "#888888" },
     paragraph: { fontSize: 9.5, lineHeight: 1.5, color: "#333333" },
@@ -41,7 +45,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: "#999999" },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.4 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1, color: "#333333" },
   };
 }

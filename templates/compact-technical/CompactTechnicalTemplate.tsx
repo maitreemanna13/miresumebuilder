@@ -15,7 +15,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
   return {
     page: {
       padding: 36,
-      fontFamily: "Helvetica",
+      fontFamily: ["Helvetica", "Lato"],
       fontSize: 9,
       color: "#111111",
     },
@@ -24,14 +24,14 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       borderBottom: `1.5pt solid ${accent}`,
       paddingBottom: 6,
     },
-    name: { fontSize: 17, fontFamily: "Helvetica-Bold" },
+    name: { fontSize: 17, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     headline: { fontSize: 9.5, marginTop: 1, fontFamily: "Space Mono", color: accent },
     contactRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 4, gap: 8 },
     contactItem: { fontSize: 8, fontFamily: "Space Mono", color: "#444444" },
 
     sectionTitle: {
       fontSize: 9,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 0.5,
       color: accent,
@@ -47,7 +47,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 8.5, color: "#555555", marginTop: 0.5 },
     itemMeta: { fontSize: 8, fontFamily: "Space Mono", color: "#666666" },
     paragraph: { fontSize: 9, lineHeight: 1.3 },
@@ -55,7 +55,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 8, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9, lineHeight: 1.25 },
     skillGroupRow: { flexDirection: "row", marginBottom: 1.5 },
-    skillGroupLabel: { fontSize: 9, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9, fontFamily: "Space Mono", flex: 1, color: "#222222" },
   };
 }

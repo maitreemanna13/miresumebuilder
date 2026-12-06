@@ -25,7 +25,21 @@ import { SignatureStardustBackground } from "@/components/landing/SignatureStard
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { isAtsSafe } from "@/templates/catalog";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
-import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
+import { RESUME_EXAMPLES, getResumeExample } from "@/lib/content/resumeExamples";
+import { exampleImage } from "@/lib/content/exampleImages";
+
+// The homepage's popular professions, in this order.
+const HOME_EXAMPLES = [
+  ["civil-engineer", "Civil Engineer"],
+  ["mechanical-engineer", "Mechanical Engineer"],
+  ["electrical-engineer", "Electrical Engineer"],
+  ["teacher", "Teacher"],
+  ["accountant", "Accountant"],
+  ["nurse", "Nurse"],
+  ["sales-executive", "Sales Executive"],
+  ["software-engineer", "Software Engineer"],
+  ["fresher", "Fresher"],
+].flatMap(([slug, label]) => (getResumeExample(slug) ? [{ slug, label }] : []));
 import { FAQ } from "@/lib/content/faq";
 import { PRODUCTS, formatRupees } from "@/lib/billing/plans";
 import { paymentsEnabled } from "@/lib/billing/razorpay";
@@ -554,21 +568,61 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Examples */}
-        <section className="border-t border-line py-16" aria-labelledby="examples">
+        {/* Resume examples by profession */}
+        <section className="border-t border-line py-20" aria-labelledby="examples">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 id="examples" className="text-xl font-semibold text-ink">Resume examples by role</h2>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {RESUME_EXAMPLES.map((e) => (
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <h2 id="examples" className="text-[1.75rem] font-semibold text-ink sm:text-[2.25rem]">
+                  Start with a resume written for your profession.
+                </h2>
+                <p className="mt-4 text-base leading-7 text-muted">
+                  Not sure what to write? Choose a professionally written resume example, personalise it and make it your own.
+                </p>
+              </div>
+              <Link
+                href="/resume-examples"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-plum px-5 py-3 font-display text-sm font-semibold text-on-plum transition-colors hover:bg-plum-hover lg:self-auto"
+              >
+                Browse All Resume Examples <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+            <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {HOME_EXAMPLES.map((e) => (
                 <li key={e.slug}>
                   <Link
                     href={`/resume-examples/${e.slug}`}
-                    className="inline-block rounded-md border border-line bg-surface px-3.5 py-2 text-sm text-ink transition-colors hover:border-rose hover:bg-hover"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-plum"
                   >
-                    {e.shortTitle}
+                    <span className="block h-36 overflow-hidden border-b border-line bg-[#fff] sm:h-44">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized static WebP */}
+                      <img
+                        src={exampleImage(e.slug, 400)}
+                        width={400}
+                        height={518}
+                        loading="lazy"
+                        decoding="async"
+                        alt=""
+                        className="w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </span>
+                    <span className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3">
+                      <span className="font-display text-sm font-semibold text-ink">{e.label}</span>
+                      <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/resume-examples"
+                  className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-blush p-4 text-center transition-colors hover:border-plum"
+                >
+                  <span className="font-display text-2xl font-semibold text-ink">{RESUME_EXAMPLES.length}+</span>
+                  <span className="text-sm text-muted">professions and career stages</span>
+                  <span className="font-display text-sm font-semibold text-accent-ink">See all →</span>
+                </Link>
+              </li>
             </ul>
           </div>
         </section>

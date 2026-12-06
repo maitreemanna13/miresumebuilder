@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { PreviewErrorBoundary } from "@/components/builder/PreviewErrorBoundary";
 import { useResumeStore } from "@/store/resumeStore";
+import { unchangedSamples } from "@/lib/exampleDraft";
 import { useCoverLetterStore } from "@/store/coverLetterStore";
 import { senderFromContact } from "@/lib/schema/coverLetter";
 import { track } from "@/lib/analytics";
@@ -40,6 +41,22 @@ function DownloadButtons() {
   const hasName = useResumeStore((s) => !!s.resume.contact.fullName.trim());
 
   async function download(format: Format) {
+    // The letterhead comes from the resume. If that resume started from a
+    // resume example and still has the sample person's details, say so.
+    const { resume: current, exampleOrigin } = useResumeStore.getState();
+    const sampleContact = exampleOrigin
+      ? unchangedSamples(exampleOrigin, current).filter((f) => f.section === "contact")
+      : [];
+    if (
+      sampleContact.length &&
+      !window.confirm(
+        `Your contact details still hold sample content from a resume example (${sampleContact
+          .map((f) => f.label.toLowerCase())
+          .join(", ")}). Download the letter anyway?`
+      )
+    ) {
+      return;
+    }
     setLoading(format);
     setError(null);
     try {

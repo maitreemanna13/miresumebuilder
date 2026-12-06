@@ -26,7 +26,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     // View's) to budget space for automatic pagination. No paddingTop —
     // the header band is a normal-flow child only on page 1, so page-level
     // top padding would push it away from the true top edge.
-    page: { fontFamily: "Crimson Text", fontSize: 10, color: "#242424", paddingBottom: 36 },
+    page: { fontFamily: ["Crimson Text", "Lato"], fontSize: 10, color: "#242424", paddingBottom: 36 },
     headerBand: {
       flexDirection: "row",
       alignItems: "center",
@@ -36,8 +36,8 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       paddingHorizontal: 36,
     },
     photo: { width: 68, height: 68, borderRadius: 34, objectFit: "cover" },
-    name: { fontSize: 20, fontFamily: "Crimson Text-Bold", color: "#1a1a1a" },
-    headline: { fontSize: 11, marginTop: 2, fontFamily: "Crimson Text-Bold", color: "#3a3a3a" },
+    name: { fontSize: 20, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], color: "#1a1a1a" },
+    headline: { fontSize: 11, marginTop: 2, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], color: "#3a3a3a" },
     contactBlock: { marginTop: 8 },
     contactItem: { fontSize: 9, color: "#444444", marginBottom: 2 },
 
@@ -53,7 +53,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitle: {
       fontSize: 10.5,
-      fontFamily: "Crimson Text-Bold",
+      fontFamily: ["Crimson Text-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: "#1a1a1a",
@@ -70,21 +70,21 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     },
     // Italic role/degree above a plain company/institution line — a softer,
     // more editorial feel than the usual bold-title-plus-plain-subtitle.
-    itemTitle: { fontSize: 10.5, fontFamily: "Crimson Text-Italic" },
+    itemTitle: { fontSize: 10.5, fontFamily: ["Crimson Text-Italic", "Lato"] },
     itemSubtitle: { fontSize: 9.5, color: "#555555", marginTop: 1 },
-    itemMeta: { fontSize: 9, fontFamily: "Crimson Text-Italic", color: accent },
+    itemMeta: { fontSize: 9, fontFamily: ["Crimson Text-Italic", "Lato"], color: accent },
     paragraph: { fontSize: 10, lineHeight: 1.5 },
     bulletRow: { flexDirection: "row", marginTop: 2, paddingLeft: 4 },
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.4 },
     skillGroupRow: { flexDirection: "column", marginBottom: 4 },
-    skillGroupLabel: { fontSize: 9, fontFamily: "Crimson Text-Bold", marginBottom: 1 },
+    skillGroupLabel: { fontSize: 9, fontFamily: ["Crimson Text-Bold", "Lato-Bold"], marginBottom: 1 },
     skillGroupItems: { fontSize: 9, lineHeight: 1.4 },
 
     // Stacked (not side-by-side) — the shared itemHeaderRow contract style
     // lays title/date out in a row, which collides in this narrow left
     // column. Used only for the sidebar's education entries.
-    sideItemTitle: { fontSize: 9.5, fontFamily: "Crimson Text-Italic" },
+    sideItemTitle: { fontSize: 9.5, fontFamily: ["Crimson Text-Italic", "Lato"] },
     sideItemMeta: { fontSize: 8.5, color: "#666666", marginTop: 1 },
   };
 }

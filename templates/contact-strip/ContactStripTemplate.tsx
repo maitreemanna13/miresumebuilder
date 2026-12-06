@@ -13,8 +13,8 @@ const DEFAULT_ACCENT = "#e11d48";
 
 function buildStyles(accent: string): SectionStyleContract & Record<string, Style> {
   return {
-    page: { padding: 40, fontFamily: "Helvetica", fontSize: 9.5, color: "#1f2937" },
-    name: { fontSize: 24, fontFamily: "Helvetica-Bold" },
+    page: { padding: 40, fontFamily: ["Helvetica", "Lato"], fontSize: 9.5, color: "#1f2937" },
+    name: { fontSize: 24, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     headline: { fontSize: 11, marginTop: 3, color: "#666666" },
     contactStrip: {
       flexDirection: "row",
@@ -30,7 +30,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
 
     sectionTitleText: {
       fontSize: 10,
-      fontFamily: "Helvetica-Bold",
+      fontFamily: ["Helvetica-Bold", "Lato-Bold"],
       textTransform: "uppercase",
       letterSpacing: 1,
       color: "#1a1a1a",
@@ -48,7 +48,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
       justifyContent: "space-between",
       alignItems: "flex-start",
     },
-    itemTitle: { fontSize: 10, fontFamily: "Helvetica-Bold" },
+    itemTitle: { fontSize: 10, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     itemSubtitle: { fontSize: 9, color: "#555555", marginTop: 1 },
     itemMeta: { fontSize: 8.5, color: accent },
     paragraph: { fontSize: 9.5, lineHeight: 1.45 },
@@ -56,7 +56,7 @@ function buildStyles(accent: string): SectionStyleContract & Record<string, Styl
     bulletDot: { width: 9, fontSize: 9, color: accent },
     bulletText: { flex: 1, fontSize: 9.5, lineHeight: 1.35 },
     skillGroupRow: { flexDirection: "row", marginBottom: 2 },
-    skillGroupLabel: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+    skillGroupLabel: { fontSize: 9.5, fontFamily: ["Helvetica-Bold", "Lato-Bold"] },
     skillGroupItems: { fontSize: 9.5, flex: 1 },
   };
 }
