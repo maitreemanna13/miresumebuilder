@@ -60,10 +60,9 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — Free AI Resume Builder & ATS Checker`,
     description: SITE_DESCRIPTION,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  // No site-wide robots tag: pages are indexable by default, private pages
+  // set NO_INDEX (lib/seo.ts), and a layout-level "index, follow" would sit
+  // next to the noindex Next adds to 404 pages and contradict it.
 };
 
 export default function RootLayout({
