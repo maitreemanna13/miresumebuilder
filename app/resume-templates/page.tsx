@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { TEMPLATE_COLLECTIONS, isAtsSafe } from "@/templates/catalog";
 import { TemplateGallery, TemplateGalleryFallback } from "./TemplateGallery";
+import { ExamplesNudge } from "@/components/examples/ExamplesNudge";
 
 const COUNT = Object.keys(TEMPLATE_NAMES).length;
 const ATS_SAFE = Object.keys(TEMPLATE_NAMES).filter(isAtsSafe).length;
@@ -54,6 +55,10 @@ export default function ResumeTemplatesPage() {
         <Suspense fallback={<TemplateGalleryFallback />}>
           <TemplateGallery />
         </Suspense>
+
+        <div className="mt-14">
+          <ExamplesNudge where="templates" />
+        </div>
 
         <section aria-labelledby="choosing" className="mt-20 border-t border-line pt-12">
           <h2 id="choosing" className="text-2xl font-semibold tracking-tight text-ink">

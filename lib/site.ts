@@ -2,7 +2,7 @@
 export const SITE_URL = "https://www.miresumebuilder.com";
 export const SITE_NAME = "MiResumeBuilder";
 export const SITE_DESCRIPTION =
-  "Build a free, ATS-friendly resume in minutes. 40+ professional templates, a free ATS checker with clear fixes, job keyword matching and AI help that never invents experience. No sign-up to start.";
+  "Build a free, ATS-friendly resume in minutes. Start from a ready-to-edit example for your profession, choose from 40+ templates, and check it with a free ATS checker. AI help is optional and never invents experience. No sign-up to start.";
 export const SITE_TAGLINE = "Free AI resume builder & ATS checker";
 // Brand: the lowercase wordmark is visual only — SITE_NAME stays the
 // official name in metadata, legal pages and structured data.

@@ -30,13 +30,25 @@ export function generateStaticParams() {
   return RESUME_EXAMPLES.map((e) => ({ slug: e.slug }));
 }
 
+// Search titles for examples people look up by "format" or "sample" rather
+// than "example". The page heading and URL stay the same.
+const SEO_TITLES: Record<string, string> = {
+  "civil-engineer": "Civil Engineer Resume Format and Sample (ATS-Friendly)",
+  "mechanical-engineer": "Mechanical Engineer Resume Sample and Format",
+  "electrical-engineer": "Electrical Engineer Resume Example and Format",
+  teacher: "Teacher Resume Format and Example (Ready to Edit)",
+  accountant: "Accountant Resume Sample and Format (Ready to Edit)",
+  nurse: "Nursing Resume Format and Sample for Staff Nurses",
+  fresher: "Fresher Resume Examples and Format (Ready to Edit)",
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const example = getResumeExample(slug);
   if (!example) return {};
   return pageMetadata({
     // The suffix only when the full title stays near Google's ~60-character display.
-    title: example.title.length <= 34 ? `${example.title} (ATS-Friendly)` : example.title,
+    title: SEO_TITLES[example.slug] ?? (example.title.length <= 34 ? `${example.title} (ATS-Friendly)` : example.title),
     description: example.metaDescription,
     path: `/resume-examples/${example.slug}`,
     type: "article",

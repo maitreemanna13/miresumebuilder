@@ -1,3 +1,4 @@
+import { ExamplesNudge } from "@/components/examples/ExamplesNudge";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -170,7 +171,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               </section>
             ))}
 
-            <div className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-plum p-7 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-14">
+              <ExamplesNudge
+                where={`guide_${guide.slug}`}
+                lead="Put this advice into practice faster: open a complete resume written for your profession and replace the sample details with your own."
+              />
+            </div>
+
+            <div className="mt-8 flex flex-col items-start gap-4 rounded-2xl bg-plum p-7 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-serif text-xl italic text-on-plum">{BRAND_LINE}</p>
               <TrackedLink
                 href={guide.cta.href}

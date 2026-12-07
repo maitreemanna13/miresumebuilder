@@ -71,6 +71,10 @@ for (const e of RESUME_EXAMPLES) {
   }
 }
 
+const { FEATURED_PROFESSIONS, HOME_PREVIEW_SLUGS } = await import("@/lib/content/featuredProfessions");
+for (const f of FEATURED_PROFESSIONS) if (!examples.has(f.slug)) fail(`featured profession "${f.slug}" isn't an example.`);
+for (const slug of HOME_PREVIEW_SLUGS) if (!examples.has(slug)) fail(`homepage preview "${slug}" isn't an example.`);
+
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));
   process.exit(1);

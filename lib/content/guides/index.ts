@@ -2,10 +2,11 @@ import type { Guide, GuideBlock } from "./types";
 import { ESSENTIAL_GUIDES } from "./essentials";
 import { WRITING_GUIDES } from "./writing";
 import { CAREER_STAGE_GUIDES } from "./careerStage";
+import { BEGINNER_GUIDES } from "./beginners";
 
 export type { Guide, GuideBlock, GuideSection } from "./types";
 
-export const GUIDES: Guide[] = [...ESSENTIAL_GUIDES, ...WRITING_GUIDES, ...CAREER_STAGE_GUIDES];
+export const GUIDES: Guide[] = [...ESSENTIAL_GUIDES, ...WRITING_GUIDES, ...CAREER_STAGE_GUIDES, ...BEGINNER_GUIDES];
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);
@@ -43,13 +44,13 @@ export const GUIDES_FOR_CATEGORY: Record<string, string[]> = {
   hr: ["quantify-resume-achievements", "tailor-resume-to-job-description"],
   "sales-marketing": ["quantify-resume-achievements", "tailor-resume-to-job-description"],
   business: ["resume-for-experienced-professionals", "senior-manager-resume"],
-  "admin-ops": ["write-professional-summary", "quantify-resume-achievements"],
-  "retail-hospitality": ["quantify-resume-achievements", "resume-mistakes-to-avoid"],
+  "admin-ops": ["write-resume-without-ai", "quantify-resume-achievements"],
+  "retail-hospitality": ["write-resume-without-ai", "quantify-resume-achievements"],
   logistics: ["quantify-resume-achievements", "tailor-resume-to-job-description"],
   legal: ["write-professional-summary", "one-page-vs-two-page-resume"],
   creative: ["tailor-resume-to-job-description", "resume-mistakes-to-avoid"],
   "customer-service": ["quantify-resume-achievements", "tailor-resume-to-job-description"],
-  "skilled-trades": ["write-professional-summary", "resume-mistakes-to-avoid"],
+  "skilled-trades": ["write-resume-without-ai", "resume-mistakes-to-avoid"],
   "early-career": ["fresher-resume-preparation", "one-page-vs-two-page-resume"],
   "career-change": ["explain-career-gap", "write-professional-summary"],
 };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   FileDown,
   FilePlus2,
@@ -25,21 +26,9 @@ import { SignatureStardustBackground } from "@/components/landing/SignatureStard
 import { TEMPLATE_NAMES } from "@/templates/names";
 import { isAtsSafe } from "@/templates/catalog";
 import { ACCENT_COLORS } from "@/templates/shared/colorPalette";
-import { RESUME_EXAMPLES, getResumeExample } from "@/lib/content/resumeExamples";
-import { exampleImage } from "@/lib/content/exampleImages";
+import { RESUME_EXAMPLES } from "@/lib/content/resumeExamples";
+import { ProfessionSection } from "@/components/landing/ProfessionSection";
 
-// The homepage's popular professions, in this order.
-const HOME_EXAMPLES = [
-  ["civil-engineer", "Civil Engineer"],
-  ["mechanical-engineer", "Mechanical Engineer"],
-  ["electrical-engineer", "Electrical Engineer"],
-  ["teacher", "Teacher"],
-  ["accountant", "Accountant"],
-  ["nurse", "Nurse"],
-  ["sales-executive", "Sales Executive"],
-  ["software-engineer", "Software Engineer"],
-  ["fresher", "Fresher"],
-].flatMap(([slug, label]) => (getResumeExample(slug) ? [{ slug, label }] : []));
 import { FAQ } from "@/lib/content/faq";
 import { PRODUCTS, formatRupees } from "@/lib/billing/plans";
 import { paymentsEnabled } from "@/lib/billing/razorpay";
@@ -55,7 +44,7 @@ const LOWEST_PRICE = formatRupees(Math.min(...Object.values(PRODUCTS).map((p) =>
 const HIGHLIGHTS = [
   { value: String(TEMPLATE_COUNT), label: "professional templates" },
   { value: String(COLOR_COUNT), label: "accent colours" },
-  { value: "AI", label: "writing assistance" },
+  { value: String(RESUME_EXAMPLES.length), label: "resume examples" },
   { value: "Live", label: "resume preview" },
   { value: "PDF + Word", label: "export" },
 ];
@@ -96,18 +85,19 @@ const JOURNEYS = [
   },
 ];
 
+// "How it works", told for someone starting from a resume example.
 const STEPS = [
   {
-    title: "Choose a template or upload your resume",
-    body: `Pick from ${TEMPLATE_COUNT} designs, or import the resume you already have.`,
+    title: "Find your profession",
+    body: "Choose a resume example for your industry, profession and experience level, from freshers to managers.",
   },
   {
-    title: "Personalise with intelligent assistance",
-    body: "Edit in simple forms. Ask the AI to sharpen wording. You approve every change.",
+    title: "Make it your own",
+    body: "Start with pre-filled sample content and replace it with your real details. We mark what's still sample text.",
   },
   {
-    title: "Preview and download",
-    body: "Watch the page update as you type, then download a PDF or Word file.",
+    title: "Review and download",
+    body: `Pick one of ${TEMPLATE_COUNT} designs, check everything reads well, and download a PDF or Word file.`,
   },
 ];
 
@@ -422,6 +412,22 @@ export default function LandingPage() {
                   <FileUp aria-hidden className="h-4 w-4" /> Import Resume
                 </TrackedLink>
               </div>
+              <TrackedLink
+                href="/resume-examples"
+                event={{ name: "cta_click", props: { cta: "hero_examples" } }}
+                className="group mt-4 flex max-w-md items-start gap-3 rounded-xl border border-line bg-surface/80 px-4 py-3 backdrop-blur-sm transition-colors hover:border-plum hover:bg-surface"
+              >
+                <BookOpen aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" strokeWidth={1.7} />
+                <span>
+                  <span className="flex items-center gap-1.5 font-display text-sm font-semibold text-ink">
+                    Start with a Resume Example
+                    <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-6 text-muted">
+                    Not sure what to write? Find a ready-to-edit resume for your profession.
+                  </span>
+                </span>
+              </TrackedLink>
               <p className="mt-5 text-sm text-muted">Free to start. No credit card required.</p>
             </div>
             <EditorShowcase />
@@ -439,6 +445,9 @@ export default function LandingPage() {
             ))}
           </dl>
         </section>
+
+        {/* Resume examples by profession: the main way in for people who don't know what to write */}
+        <ProfessionSection />
 
         {/* E. Journeys */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24" aria-labelledby="journeys">
@@ -469,7 +478,12 @@ export default function LandingPage() {
 
         {/* F. How it works */}
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24" aria-labelledby="how">
-          <SectionHeading id="how" title="How it works" center />
+          <SectionHeading
+            id="how"
+            title="No blank pages. No complicated AI prompts."
+            lead="Choose. Personalise. Download. AI help is there if you want it, but you never need it."
+            center
+          />
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((s, i) => (
               <li key={s.title} className="border-t border-line pt-6">
@@ -565,65 +579,6 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Resume examples by profession */}
-        <section className="border-t border-line py-20" aria-labelledby="examples">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl">
-                <h2 id="examples" className="text-[1.75rem] font-semibold text-ink sm:text-[2.25rem]">
-                  Start with a resume written for your profession.
-                </h2>
-                <p className="mt-4 text-base leading-7 text-muted">
-                  Not sure what to write? Choose a professionally written resume example, personalise it and make it your own.
-                </p>
-              </div>
-              <Link
-                href="/resume-examples"
-                className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-plum px-5 py-3 font-display text-sm font-semibold text-on-plum transition-colors hover:bg-plum-hover lg:self-auto"
-              >
-                Browse All Resume Examples <ArrowRight aria-hidden className="h-4 w-4" />
-              </Link>
-            </div>
-            <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {HOME_EXAMPLES.map((e) => (
-                <li key={e.slug}>
-                  <Link
-                    href={`/resume-examples/${e.slug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-plum"
-                  >
-                    <span className="block h-36 overflow-hidden border-b border-line bg-[#fff] sm:h-44">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized static WebP */}
-                      <img
-                        src={exampleImage(e.slug, 400)}
-                        width={400}
-                        height={518}
-                        loading="lazy"
-                        decoding="async"
-                        alt=""
-                        className="w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </span>
-                    <span className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3">
-                      <span className="font-display text-sm font-semibold text-ink">{e.label}</span>
-                      <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/resume-examples"
-                  className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-blush p-4 text-center transition-colors hover:border-plum"
-                >
-                  <span className="font-display text-2xl font-semibold text-ink">{RESUME_EXAMPLES.length}+</span>
-                  <span className="text-sm text-muted">professions and career stages</span>
-                  <span className="font-display text-sm font-semibold text-accent-ink">See all →</span>
-                </Link>
-              </li>
-            </ul>
           </div>
         </section>
 

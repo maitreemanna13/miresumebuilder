@@ -4,26 +4,18 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useResumeStore } from "@/store/resumeStore";
 import type { Resume } from "@/lib/schema/resume";
-import { originFor, unchangedSamples } from "@/lib/exampleDraft";
 import { track } from "@/lib/analytics";
 
-/** Does the resume in this browser hold anything the user would lose? */
-function hasContent(r: Resume): boolean {
-  const name = r.contact.fullName.trim();
-  return Boolean(
-    (name && name !== "Your Name") ||
-      r.summary.trim() ||
-      r.experience.length ||
-      r.education.length ||
-      r.skills.length ||
-      r.projects.length ||
-      r.certifications.length ||
-      r.awards.length ||
-      r.languages.length ||
-      r.customSection.items.length
-  );
+// The editor store and draft helpers load on click, not with the page, so
+// marketing pages (the homepage) can show this button cheaply.
+async function editorStore() {
+  const [{ useResumeStore }, draftLib] = await Promise.all([import("@/store/resumeStore"), import("@/lib/exampleDraft")]);
+  await new Promise<void>((resolve) => {
+    if (useResumeStore.persist.hasHydrated()) resolve();
+    else useResumeStore.persist.onFinishHydration(() => resolve());
+  });
+  return { store: useResumeStore.getState, draftLib };
 }
 
 type Loaded = { slug: string; title: string; templateId?: string; draft: Resume };
@@ -55,7 +47,7 @@ export function UseExampleButton({
   source?: "page" | "library" | "home";
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState<Loaded | null>(null);
+  const [pending, setPending] = useState<{ ex: Loaded; currentName: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,9 +58,10 @@ export function UseExampleButton({
     return res.json();
   }
 
-  function start(ex: Loaded) {
-    const store = useResumeStore.getState();
-    store.replaceResume(ex.draft, { exampleOrigin: originFor(ex.slug, ex.title, ex.draft) });
+  async function start(ex: Loaded) {
+    const { store: getState, draftLib } = await editorStore();
+    const store = getState();
+    store.replaceResume(ex.draft, { exampleOrigin: draftLib.originFor(ex.slug, ex.title, ex.draft) });
     if (ex.templateId) store.setSelectedTemplateId(ex.templateId);
     store.setDocumentName("");
     track("example_draft_created", { example: ex.slug, source });
@@ -81,15 +74,18 @@ export function UseExampleButton({
     setLoading(true);
     track("example_use", { example: slug, source });
     try {
-      const ex = await load();
-      const { resume, exampleOrigin } = useResumeStore.getState();
+      const [ex, { store, draftLib }] = await Promise.all([load(), editorStore()]);
+      const { resume, exampleOrigin, documentName } = store();
       // A draft from another example that the user hasn't touched yet is not
       // their resume, so it's replaced without asking. Anything else asks.
       const untouchedExample =
         exampleOrigin !== null &&
-        unchangedSamples(exampleOrigin, resume).length === exampleOrigin.fields.length;
-      if (hasContent(resume) && !untouchedExample) setPending(ex);
-      else start(ex);
+        draftLib.unchangedSamples(exampleOrigin, resume).length === exampleOrigin.fields.length;
+      if (draftLib.resumeHasContent(resume) && !untouchedExample) {
+        setPending({ ex, currentName: documentName.trim() || resume.contact.fullName.trim() || "your current resume" });
+      } else {
+        await start(ex);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't load the example");
     } finally {
@@ -115,12 +111,13 @@ export function UseExampleButton({
       ) : null}
       {pending ? (
         <ReplaceDialog
-          exampleTitle={pending.title}
+          exampleTitle={pending.ex.title}
+          currentName={pending.currentName}
           onCancel={() => setPending(null)}
           onReplace={() => {
-            const ex = pending;
+            const { ex } = pending;
             setPending(null);
-            start(ex);
+            void start(ex);
           }}
         />
       ) : null}
@@ -128,10 +125,19 @@ export function UseExampleButton({
   );
 }
 
-function ReplaceDialog({ exampleTitle, onCancel, onReplace }: { exampleTitle: string; onCancel: () => void; onReplace: () => void }) {
+function ReplaceDialog({
+  exampleTitle,
+  currentName: current,
+  onCancel,
+  onReplace,
+}: {
+  exampleTitle: string;
+  currentName: string;
+  onCancel: () => void;
+  onReplace: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const current = useResumeStore((s) => s.documentName.trim() || s.resume.contact.fullName.trim() || "your current resume");
 
   useEffect(() => {
     const dialog = ref.current;

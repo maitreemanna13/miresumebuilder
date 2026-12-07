@@ -57,6 +57,8 @@ import { AIPanel } from "./ai/AIPanel";
 import { PreviewErrorBoundary } from "./PreviewErrorBoundary";
 import { EditorToolbar } from "./EditorToolbar";
 import { ExampleDraftPanel } from "./ExampleDraftPanel";
+import { SectionTip } from "./SectionTip";
+import { ExampleStartPrompt } from "./ExampleStartPrompt";
 import { SampleValuesContext } from "@/components/ui/sampleHighlight";
 import { sampleValueSet, unchangedSamples } from "@/lib/exampleDraft";
 import { AtsReportView } from "@/components/ats/AtsReportView";
@@ -229,6 +231,7 @@ function AccordionItem({
               This section is hidden — it won&apos;t appear in the preview or your downloads. Your entries are kept.
             </p>
           ) : null}
+          <SectionTip section={id} />
           <Form />
         </div>
       ) : null}
@@ -404,6 +407,7 @@ export function BuilderShell() {
             mobileTab === "edit" ? "flex" : "hidden"
           } ${previewMode ? "md:hidden" : "md:flex"}`}
         >
+          <ExampleStartPrompt />
           <ExampleDraftPanel />
           <SampleValuesContext.Provider value={sampleValues}>
             <SectionAccordion open={open} onToggle={(id) => setOpen((cur) => (cur === id ? null : id))} />

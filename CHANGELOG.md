@@ -1,6 +1,36 @@
 # Changelog
 
-## Unreleased — `feature/profession-examples`
+## Unreleased — `feature/examples-showcase`
+
+### Resume examples as a headline feature
+- **Homepage:** the hero gains a third entry point, "Start with a Resume Example" (Create and
+  Import are unchanged). A new section below the hero ("Your profession. Your experience. Your
+  resume, made easy.") shows live counts of examples and industries, 13 profession links that
+  lead with non-IT jobs, "Find a Resume for My Profession" and "Explore All Resume Examples",
+  and four real preview cards with Preview and Use. How it works is rewritten as "No blank
+  pages. No complicated AI prompts.": find your profession, make it your own, review and
+  download. The highlight that read "AI writing assistance" now shows the example count. The
+  old examples strip lower on the page is removed.
+- **Editor:** an empty editor offers "Not sure what to write?" with profession links. It is
+  dismissible, the dismissal is remembered in this browser, and it never shows once the resume
+  has content. Summary, experience, skills, education, certifications and awards each get a
+  collapsible "What to write here" tip.
+- **Templates page and career guides:** a short "Not sure what to write?" box links to
+  examples.
+- **Examples library:** a "You don't need to be a resume-writing expert" message. `?find=1`
+  puts the cursor in the search box and `?q=` pre-fills it. The search hint names non-IT jobs.
+- **New guide:** "How to Write a Resume Without AI", with a simple format for every profession.
+  It is linked from the trades, retail and admin examples.
+- **SEO:** search titles for the civil, mechanical and electrical engineer, teacher,
+  accountant, nurse and fresher examples target "format" and "sample" searches. URLs and
+  headings are unchanged. The site description now leads with examples, and AI is described
+  as optional.
+- **Analytics:** new `home_example_click` (chip or preview card) and `example_prompt` (profession or
+  browse click, or dismissal, and where it happened) events. No personal data is sent.
+- **Speed:** the Use button now loads the editor store only when it is clicked, so the homepage
+  doesn't carry it.
+
+## `feature/profession-examples`
 
 ### Profession-based resume examples, phase 1
 - **17 new examples (45 in total):** civil engineer, civil engineer fresher, mechanical engineer,
