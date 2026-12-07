@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased — `feature/examples-showcase`
+## Unreleased — `fix/indexing-audit`
+
+### Search Console indexing audit
+- **Sitemap dates are real.** Pages carry the date their content last changed (examples use
+  their publication date, guides their `updated` date) instead of the build time, which told
+  Google every page changed on every deploy.
+- **No site-wide robots tag.** Pages are indexable by default, so the root layout's
+  `index, follow` was redundant. On 404 pages it also sat beside Next's `noindex` and
+  contradicted it. Private pages keep their own `noindex`.
+
+## `feature/examples-showcase`
 
 ### Resume examples as a headline feature
 - **Homepage:** the hero gains a third entry point, "Start with a Resume Example" (Create and
