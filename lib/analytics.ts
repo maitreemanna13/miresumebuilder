@@ -19,6 +19,8 @@ export type FunnelEvent =
   | "example_use"
   | "example_draft_created"
   | "example_accuracy_confirmed"
+  | "example_prompt"
+  | "home_example_click"
   // Upload
   | "upload_started"
   | "upload_succeeded"

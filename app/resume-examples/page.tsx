@@ -13,7 +13,7 @@ const COUNT = RESUME_EXAMPLES.length;
 
 export const metadata: Metadata = pageMetadata({
   title: "Resume Examples by Profession and Experience Level",
-  description: `${COUNT} original resume examples for engineers, teachers, nurses, accountants, sales, freshers and more. Preview each one, then open it as an editable draft in one click.`,
+  description: `${COUNT} ready-to-edit resume examples and formats for engineers, teachers, nurses, accountants, sales, freshers and other IT and non-IT jobs. Personalise one in a click, no AI needed.`,
   path: "/resume-examples",
 });
 
@@ -44,9 +44,13 @@ export default function ResumeExamplesIndex() {
               Resume examples written for your profession
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-              {COUNT} original examples, from civil engineers and nurses to freshers and career returners. Preview one,
-              then open it as an editable draft in a click: change the template, add or remove sections and make it
-              yours. Free, with no AI credits used.
+              {COUNT} ready-to-edit examples, from engineers and teachers to nurses, accountants and freshers. Preview
+              one, then open it in the editor with a click: change the template, add or remove sections and make it
+              yours. Free, and no AI needed.
+            </p>
+            <p className="mt-6 max-w-2xl rounded-xl border border-line bg-surface/80 px-5 py-4 font-serif text-lg italic leading-7 text-ink">
+              You don&apos;t need to be a resume-writing expert. Choose an example that matches your profession and
+              personalise it with your own experience.
             </p>
           </div>
         </div>

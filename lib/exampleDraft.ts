@@ -39,6 +39,23 @@ export interface ExampleOrigin {
 
 const clean = (values: (string | undefined)[]) => values.map((v) => (v ?? "").trim()).filter((v) => v.length > 0);
 
+/** Does the resume hold anything the user would lose if it were replaced? */
+export function resumeHasContent(r: Resume): boolean {
+  const name = r.contact.fullName.trim();
+  return Boolean(
+    (name && name !== "Your Name") ||
+      r.summary.trim() ||
+      r.experience.length ||
+      r.education.length ||
+      r.skills.length ||
+      r.projects.length ||
+      r.certifications.length ||
+      r.awards.length ||
+      r.languages.length ||
+      r.customSection.items.length
+  );
+}
+
 /** Every sample-bearing field of a resume, keyed so a later copy can be compared. */
 export function sampleFieldsOf(r: Resume): SampleField[] {
   const fields: SampleField[] = [

@@ -56,6 +56,21 @@ export function ExampleLibrary({
   const [category, setCategory] = useState<ExampleCategory | "">("");
   const [level, setLevel] = useState<ExperienceLevel | "">("");
   const searchId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // ?q=nurse fills the search; ?find=1 (the homepage's "Find a resume for my
+  // profession") puts the cursor in it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (!q && !params.has("find")) return;
+    const frame = requestAnimationFrame(() => {
+      if (q) setQuery(q.slice(0, 60));
+      searchRef.current?.focus({ preventScroll: true });
+      searchRef.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const industryId = useId();
 
   const words = useMemo(() => query.toLowerCase().split(/\s+/).filter(Boolean), [query]);
@@ -125,10 +140,11 @@ export function ExampleLibrary({
               <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 id={searchId}
+                ref={searchRef}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Civil engineer, nurse, accountant, fresher…"
+                placeholder="Type your job, e.g. civil engineer, nurse, accountant, fresher"
                 autoComplete="off"
                 className="w-full rounded-lg border border-line bg-surface py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-plum focus:outline-none focus:ring-1 focus:ring-plum"
               />
